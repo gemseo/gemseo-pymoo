@@ -40,9 +40,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from gemseo.space import DesignSpace
-from gemseo.optimization import OptimizationProblem
 from gemseo.core.function.array_function import ArrayFunction
+from gemseo.optimization import OptimizationProblem
+from gemseo.space import DesignSpace
 from numpy import cos as np_cos
 from numpy import exp as np_exp
 from numpy import sin as np_sin

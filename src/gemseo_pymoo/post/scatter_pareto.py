@@ -92,7 +92,9 @@ class ScatterPareto(BasePost[ScatterParetoPostSettings]):
     }
     """The properties for the annotations."""
 
-    settings_class: ClassVar[type[ScatterParetoPostSettings]] = ScatterParetoPostSettings
+    settings_class: ClassVar[type[ScatterParetoPostSettings]] = (
+        ScatterParetoPostSettings
+    )
 
     def _plot(self, settings: ScatterParetoPostSettings) -> None:
         """Scatter plot of the pareto front along with the points of interest.

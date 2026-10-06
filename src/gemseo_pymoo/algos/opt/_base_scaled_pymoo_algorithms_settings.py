@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from functools import partial
 
 from gemseo.optimization.core.base_optimizer_settings import BaseOptimizerSettings
@@ -27,7 +28,6 @@ from pymoo.core.crossover import Crossover
 from pymoo.core.mutation import Mutation
 from pymoo.core.sampling import Sampling
 from pymoo.core.selection import Selection
-from enum import StrEnum
 
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 

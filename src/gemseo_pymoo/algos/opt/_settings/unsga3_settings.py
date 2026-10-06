@@ -14,6 +14,8 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 """Settings for the PYMOO UNSGA3 algorithm."""
 
+from __future__ import annotations
+
 from gemseo_pymoo.algos.opt._base_scaled_pymoo_algorithms_settings import (
     BaseScaledPymooAlgorithmsSettings,
 )
@@ -21,4 +23,3 @@ from gemseo_pymoo.algos.opt._base_scaled_pymoo_algorithms_settings import (
 
 class UNSGA3Settings(BaseScaledPymooAlgorithmsSettings):
     """The settings for the PYMOO UNSGA3 algorithm."""
-

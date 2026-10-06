@@ -21,7 +21,6 @@ Changelog titles are:
 
 All notable changes of this project will be documented here.
 
-
   The format is based on
   [Keep a Changelog](https://keepachangelog.com/en/1.0.0)
   and this project adheres to
@@ -51,9 +50,9 @@ All notable changes of this project will be documented here.
 ``gemseo_pymoo.algos.opt.core.pymoo_problem``
 (instead of ``gemseo_pymoo.algos.opt.core.pymoo_problem_adapater``).
 - Some ``PymooProblem`` class attributes are changed:
-  - ``optimization_problem`` instead of ``opt_problem``
-  - ``normalize_design_space`` instead of ``normalize_ds``
-  - ``max_generations`` instead of ``max_gen``
+    - ``optimization_problem`` instead of ``opt_problem``
+    - ``normalize_design_space`` instead of ``normalize_ds``
+    - ``max_generations`` instead of ``max_gen``
 
 ## Version 4.0.3 (September 2025)
 

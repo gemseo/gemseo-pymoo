@@ -27,10 +27,10 @@ import logging
 from typing import TYPE_CHECKING
 from typing import Any
 
-from gemseo.core.problem.termination_criterion import TerminationCriterion
 from gemseo.core.parallel_execution.callable_parallel_execution import (
     CallableParallelExecution,
 )
+from gemseo.core.problem.termination_criterion import TerminationCriterion
 from numpy import allclose
 from numpy import array
 from numpy import atleast_1d
@@ -50,9 +50,11 @@ from gemseo_pymoo.algos.stop_criteria import HyperVolumeToleranceReached
 from gemseo_pymoo.algos.stop_criteria import MaxGenerationsReached
 
 if TYPE_CHECKING:
-    from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
-    from gemseo.optimization import OptimizationProblem
     from gemseo.core.function.array_function import ArrayFunction
+    from gemseo.optimization import OptimizationProblem
+    from gemseo.optimization.core.base_optimization_library import (
+        BaseOptimizationLibrary,
+    )
 
 LOGGER = logging.getLogger(__name__)
 OPTLibraryOutputType = tuple[dict[str, float | ndarray], dict[str, ndarray]]
@@ -324,8 +326,8 @@ class PymooProblem(Problem):
         self._driver._progress_bar = None
         self.optimization_problem.database.clear_listeners()
         return self.optimization_problem.evaluate_functions(
-            input_value=sample,
-            input_value_is_normalized=self.normalize_design_space)
+            input_value=sample, input_value_is_normalized=self.normalize_design_space
+        )
 
     def _new_generation_callback(self, obj: list[ndarray]) -> None:
         """Callback called at each new generation evaluated.

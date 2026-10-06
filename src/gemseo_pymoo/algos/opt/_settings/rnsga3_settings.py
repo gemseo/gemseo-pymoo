@@ -27,7 +27,6 @@ from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 class RNSGA3Settings(BasePymooSettings):
     """The settings for the PYMOO RNSGA3 algorithm."""
 
-
     mu: NonNegativeFloat = Field(
         default=0.1,
         description="The scaling of the reference lines used "

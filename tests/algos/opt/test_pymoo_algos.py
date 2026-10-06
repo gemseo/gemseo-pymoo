@@ -30,14 +30,12 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from gemseo.space import DesignSpace
-from gemseo.optimization.multiobjective_result import (
-    MultiObjectiveOptimizationResult,
-)
 from gemseo.optimization.factory import OptimizationLibraryFactory
+from gemseo.optimization.multiobjective_result import MultiObjectiveOptimizationResult
 from gemseo.problem.multiobjective_optimization.binh_korn import BinhKorn
 from gemseo.problem.optimization.power_2 import Power2
 from gemseo.problem.optimization.rosenbrock import Rosenbrock
+from gemseo.space import DesignSpace
 from numpy import all as np_all
 from numpy import any as np_any
 from numpy import array
@@ -113,7 +111,9 @@ def pow2_ineq_int() -> OptimizationProblem:
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
-    {n: v.type for n, v in power2.design_space.variables.items()}["x"] = array(["integer"] * 3)
+    {n: v.type for n, v in power2.design_space.variables.items()}["x"] = array(
+        ["integer"] * 3
+    )
 
     x_opt = array([1, 1, 0])
     f_opt = Power2().pow2(x_opt)

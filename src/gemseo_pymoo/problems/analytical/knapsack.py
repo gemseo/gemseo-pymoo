@@ -59,9 +59,9 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from gemseo.space import DesignSpace
-from gemseo.optimization import OptimizationProblem
 from gemseo.core.function.array_function import ArrayFunction
+from gemseo.optimization import OptimizationProblem
+from gemseo.space import DesignSpace
 from numpy import atleast_1d
 from numpy import inf
 from numpy import ones

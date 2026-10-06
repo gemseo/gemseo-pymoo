@@ -32,15 +32,14 @@ from typing import Any
 from typing import ClassVar
 from typing import Final
 
-from gemseo.optimization.multiobjective_result import (
-    MultiObjectiveOptimizationResult,
-)
-from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
-from gemseo.optimization.core.base_optimization_library import OptimizationAlgorithmDescription
-from gemseo.optimization.core.base_optimizer_settings import BaseOptimizerSettings
-from gemseo.optimization import OptimizationProblem  # noqa: TC002
-from gemseo.optimization.result import OptimizationResult
 from gemseo.core.problem.termination_criterion import TerminationCriterion  # noqa: TC002
+from gemseo.optimization import OptimizationProblem  # noqa: TC002
+from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
+from gemseo.optimization.core.base_optimization_library import (
+    OptimizationAlgorithmDescription,
+)
+from gemseo.optimization.multiobjective_result import MultiObjectiveOptimizationResult
+from gemseo.optimization.result import OptimizationResult
 from numpy import inf
 from numpy import prod as np_prod
 from numpy import size as np_size
@@ -58,9 +57,7 @@ from pymoo.core.selection import Selection
 from pymoo.operators.mutation.pm import PolynomialMutation
 from pymoo.optimize import minimize
 from pymoo.util.ref_dirs import get_reference_directions
-from pymoo.util.reference_direction import (
-    MultiLayerReferenceDirectionFactory,  # noqa: TC002
-)
+from pymoo.util.reference_direction import MultiLayerReferenceDirectionFactory  # noqa: TC002
 from pymoo.util.reference_direction import ReferenceDirectionFactory  # noqa: TC002
 
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
@@ -194,7 +191,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=False,
             website=f"{__DOC}soo/ga.html",
-            settings_class=GASettings),
+            settings_class=GASettings,
+        ),
         "PYMOO_NSGA2": PymooAlgorithmDescription(
             algorithm_name="NSGA2",
             description=(
@@ -208,7 +206,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga2.html",
-            settings_class=NSGA2Settings),
+            settings_class=NSGA2Settings,
+        ),
         "PYMOO_NSGA3": PymooAlgorithmDescription(
             algorithm_name="NSGA3",
             description=(
@@ -222,7 +221,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga3.html",
-            settings_class=NSGA3Settings),
+            settings_class=NSGA3Settings,
+        ),
         "PYMOO_UNSGA3": PymooAlgorithmDescription(
             algorithm_name="UNSGA3",
             description=("Unified NSGA III implemented in the Pymoo library"),
@@ -233,7 +233,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/unsga3.html",
-            settings_class=UNSGA3Settings),
+            settings_class=UNSGA3Settings,
+        ),
         "PYMOO_RNSGA3": PymooAlgorithmDescription(
             algorithm_name="RNSGA3",
             description=(
@@ -246,7 +247,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/rnsga3.html",
-            settings_class=RNSGA3Settings),
+            settings_class=RNSGA3Settings,
+        ),
     }
 
     def __init__(self, algo_name: str) -> None:
