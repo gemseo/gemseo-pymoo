@@ -24,5 +24,3 @@ from gemseo_pymoo.post.base_weighted_pymoo_post_algorithms_settings import (
 
 class CompromisePostSettings(BasePlotPostSettings, WeightedPostSettings):  # noqa: D101
     """The settings for the Compromise gemseo-pymoo post-processing class."""
-
-    _TARGET_CLASS_NAME = "Compromise"

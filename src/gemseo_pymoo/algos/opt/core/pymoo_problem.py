@@ -27,7 +27,7 @@ import logging
 from typing import TYPE_CHECKING
 from typing import Any
 
-from gemseo.algos.stop_criteria import TerminationCriterion
+from gemseo.core.problem.termination_criterion import TerminationCriterion
 from gemseo.core.parallel_execution.callable_parallel_execution import (
     CallableParallelExecution,
 )
@@ -50,9 +50,9 @@ from gemseo_pymoo.algos.stop_criteria import HyperVolumeToleranceReached
 from gemseo_pymoo.algos.stop_criteria import MaxGenerationsReached
 
 if TYPE_CHECKING:
-    from gemseo.algos.opt.base_optimization_library import BaseOptimizationLibrary
-    from gemseo.algos.optimization_problem import OptimizationProblem
-    from gemseo.core.mdo_functions.mdo_function import MDOFunction
+    from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
+    from gemseo.optimization import OptimizationProblem
+    from gemseo.core.function.array_function import ArrayFunction
 
 LOGGER = logging.getLogger(__name__)
 OPTLibraryOutputType = tuple[dict[str, float | ndarray], dict[str, ndarray]]
@@ -100,7 +100,7 @@ class PymooProblem(Problem):
     _parallel: CallableParallelExecution | None
     """The object handling the parallel execution."""
 
-    _ineq_constraints: tuple[MDOFunction]
+    _ineq_constraints: tuple[ArrayFunction]
     """The problem's inequality constraints."""
 
     _has_hv_ref_point_changed: bool
@@ -180,7 +180,7 @@ class PymooProblem(Problem):
             xl=lower_bounds,
             xu=upper_bounds,
             type_var=array([
-                design_space.get_type(var) for var in design_space.variable_names
+                design_space.variables[var].type for var in list(design_space.variables)
             ]),
             **options,
         )
@@ -283,7 +283,7 @@ class PymooProblem(Problem):
             database.store(x_r_, outs)
 
         # The list of inputs of the tasks is the list of samples.
-        self._parallel.execute(design_variables, exec_callback=store_callback)
+        self._parallel.execute(design_variables, exec_callbacks=store_callback)
 
         # We added empty entries by default to keep order in the database
         # but when the calculation point is failed, this is not consistent
@@ -324,9 +324,8 @@ class PymooProblem(Problem):
         self._driver._progress_bar = None
         self.optimization_problem.database.clear_listeners()
         return self.optimization_problem.evaluate_functions(
-            design_vector=sample,
-            design_vector_is_normalized=self.normalize_design_space,
-        )
+            input_value=sample,
+            input_value_is_normalized=self.normalize_design_space)
 
     def _new_generation_callback(self, obj: list[ndarray]) -> None:
         """Callback called at each new generation evaluated.

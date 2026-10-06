@@ -26,8 +26,8 @@ from math import degrees
 from typing import ClassVar
 
 import matplotlib.pyplot as plt
-from gemseo.algos.pareto.pareto_front import ParetoFront
-from gemseo.post.base_post import BasePost
+from gemseo.optimization.pareto.pareto_front import ParetoFront
+from gemseo.post.core.base_post import BasePost
 from matplotlib.patches import FancyArrowPatch
 from matplotlib.text import Annotation
 from numpy import arctan
@@ -92,7 +92,7 @@ class ScatterPareto(BasePost[ScatterParetoPostSettings]):
     }
     """The properties for the annotations."""
 
-    Settings: ClassVar[type[ScatterParetoPostSettings]] = ScatterParetoPostSettings
+    settings_class: ClassVar[type[ScatterParetoPostSettings]] = ScatterParetoPostSettings
 
     def _plot(self, settings: ScatterParetoPostSettings) -> None:
         """Scatter plot of the pareto front along with the points of interest.
@@ -134,6 +134,7 @@ class ScatterPareto(BasePost[ScatterParetoPostSettings]):
         plot_settings.update(**settings.model_dump())
 
         # Create plot.
+        # TODO(bump-gemseo): cannot transform: a * or ** unpack may hold arguments to gather into the Settings instance  # noqa: E501
         plot = PymooScatter(**plot_settings)
 
         # Change font family to ensure good alignment.

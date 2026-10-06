@@ -27,10 +27,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from gemseo.algos.opt.factory import OptimizationLibraryFactory
+from gemseo.optimization.factory import OptimizationLibraryFactory
 from gemseo.post.factory import PostFactory
-from gemseo.problems.optimization.power_2 import Power2
-from gemseo.utils.testing.helpers import image_comparison
+from gemseo.problem.optimization.power_2 import Power2
+# TODO(bump-gemseo): gemseo.utils.testing.helpers.image_comparison: use the snapshot_matplotlib fixture of syrupy-matplotlib instead; add syrupy-matplotlib to the test dependencies, set snapshot_matplotlib_tolerance = 0.01 in .pytest.ini, replace the @image_comparison([...]) decorator by a snapshot_matplotlib argument of the test, then run pytest --snapshot-update without -n (the baseline_images directories are no longer used)  # noqa: E501
+from gemseo.util.testing.helper import image_comparison
 from numpy import array
 from pydantic import ValidationError
 from pymoo.decomposition.aasf import AASF
@@ -45,7 +46,7 @@ from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
 from gemseo_pymoo.problems.analytical.viennet import Viennet
 
 if TYPE_CHECKING:
-    from gemseo.algos.optimization_problem import OptimizationProblem
+    from gemseo.optimization import OptimizationProblem
 
 
 @pytest.fixture
@@ -57,6 +58,7 @@ def problem_1obj() -> OptimizationProblem:
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
     OptimizationLibraryFactory().execute(power2, algo_name="PYMOO_NSGA2", max_iter=700)
     return power2
 
@@ -69,6 +71,7 @@ def problem_2obj() -> OptimizationProblem:
         A :class:`.ChankongHaimes` instance.
     """
     problem = ChankongHaimes()
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
     OptimizationLibraryFactory().execute(problem, algo_name="PYMOO_NSGA2", max_iter=700)
     return problem
 
@@ -81,6 +84,7 @@ def problem_3obj() -> OptimizationProblem:
         A :class:`.Viennet` instance.
     """
     problem = Viennet()
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
     OptimizationLibraryFactory().execute(
         problem,
         algo_name="PYMOO_NSGA2",
@@ -113,6 +117,8 @@ def test_saving(tmp_wd, post_factory, problem_2obj):
         "weights": array([0.3, 0.7]),
         "plot_arrow": True,
     }
+    # TODO(bump-gemseo): cannot transform: a **kwargs unpack may hold settings as well as other arguments  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     post = post_factory.execute(
         problem_2obj,
         post_name="Compromise",
@@ -178,6 +184,8 @@ def test_post(
     ):
         settings.pop("weights")
 
+    # TODO(bump-gemseo): cannot transform: the Settings class is named by diagram_name, which is not a string literal  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     post = post_factory.execute(problem_3obj, post_name=diagram_name, **settings)
 
     # Cover Arrow3D and Annotation3D draw methods.
@@ -227,6 +235,7 @@ def test_exceptions_scatter(
 
     post = ScatterPareto(problem)
     with expectation:
+        # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
         post.execute(save=False, **settings)
 
 
@@ -270,6 +279,8 @@ def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation
         expectation: The expected exception to be raised.
     """
     with expectation:
+        # TODO(bump-gemseo): cannot transform: a **kwargs unpack may hold settings as well as other arguments  # noqa: E501
+        # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
         post_factory.execute(
             problem_1obj, post_name="Compromise", save=False, **settings
         )
@@ -332,4 +343,6 @@ def test_exceptions_diagrams(
         expectation: The expected exception to be raised.
     """
     with expectation:
+        # TODO(bump-gemseo): cannot transform: a **kwargs unpack may hold settings as well as other arguments  # noqa: E501
+        # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
         post_factory.execute(problem_2obj, post_name=diagram, save=False, **settings)

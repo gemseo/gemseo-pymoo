@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 from numpy import vstack
 
 if TYPE_CHECKING:
-    from gemseo.algos.pareto.pareto_front import ParetoFront
+    from gemseo.optimization.pareto.pareto_front import ParetoFront
 
     from gemseo_pymoo.post.base_pymoo_post_settings import BasePymooPostSettings
 

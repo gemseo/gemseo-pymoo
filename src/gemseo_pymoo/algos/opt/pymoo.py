@@ -32,15 +32,15 @@ from typing import Any
 from typing import ClassVar
 from typing import Final
 
-from gemseo.algos.multiobjective_optimization_result import (
+from gemseo.optimization.multiobjective_result import (
     MultiObjectiveOptimizationResult,
 )
-from gemseo.algos.opt.base_optimization_library import BaseOptimizationLibrary
-from gemseo.algos.opt.base_optimization_library import OptimizationAlgorithmDescription
-from gemseo.algos.opt.base_optimizer_settings import BaseOptimizerSettings
-from gemseo.algos.optimization_problem import OptimizationProblem  # noqa: TC002
-from gemseo.algos.optimization_result import OptimizationResult
-from gemseo.algos.stop_criteria import TerminationCriterion  # noqa: TC002
+from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
+from gemseo.optimization.core.base_optimization_library import OptimizationAlgorithmDescription
+from gemseo.optimization.core.base_optimizer_settings import BaseOptimizerSettings
+from gemseo.optimization import OptimizationProblem  # noqa: TC002
+from gemseo.optimization.result import OptimizationResult
+from gemseo.core.problem.termination_criterion import TerminationCriterion  # noqa: TC002
 from numpy import inf
 from numpy import prod as np_prod
 from numpy import size as np_size
@@ -100,7 +100,7 @@ class PymooAlgorithmDescription(OptimizationAlgorithmDescription):
 
     for_linear_problems: bool = False
 
-    Settings: type[BasePymooSettings] = BasePymooSettings
+    settings_class: type[BasePymooSettings] = BasePymooSettings
     """ "The option validation model for Gemseo Pymoo optimization library plugin."""
 
 
@@ -180,7 +180,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
     _ds_size: int
     """The design space size."""
 
-    _RESULT_CLASS: ClassVar[type[OptimizationResult]] = MultiObjectiveOptimizationResult
+    _result_class: ClassVar[type[OptimizationResult]] = MultiObjectiveOptimizationResult
     """The class used to present the result of the optimization."""
 
     ALGORITHM_INFOS: ClassVar[dict[str, PymooAlgorithmDescription]] = {
@@ -194,8 +194,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=False,
             website=f"{__DOC}soo/ga.html",
-            Settings=GASettings,
-        ),
+            settings_class=GASettings),
         "PYMOO_NSGA2": PymooAlgorithmDescription(
             algorithm_name="NSGA2",
             description=(
@@ -209,8 +208,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga2.html",
-            Settings=NSGA2Settings,
-        ),
+            settings_class=NSGA2Settings),
         "PYMOO_NSGA3": PymooAlgorithmDescription(
             algorithm_name="NSGA3",
             description=(
@@ -224,8 +222,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga3.html",
-            Settings=NSGA3Settings,
-        ),
+            settings_class=NSGA3Settings),
         "PYMOO_UNSGA3": PymooAlgorithmDescription(
             algorithm_name="UNSGA3",
             description=("Unified NSGA III implemented in the Pymoo library"),
@@ -236,8 +233,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/unsga3.html",
-            Settings=UNSGA3Settings,
-        ),
+            settings_class=UNSGA3Settings),
         "PYMOO_RNSGA3": PymooAlgorithmDescription(
             algorithm_name="RNSGA3",
             description=(
@@ -250,8 +246,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/rnsga3.html",
-            Settings=RNSGA3Settings,
-        ),
+            settings_class=RNSGA3Settings),
     }
 
     def __init__(self, algo_name: str) -> None:
@@ -447,7 +442,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             self._ds_size = inf
 
         # Filter settings to get only the ones of the global optimizer
-        settings = self._filter_settings(settings_, BaseOptimizerSettings)
+        settings = self._filter_settings()
 
         evol_operators = {}
         for operator_name, operator_class in self.EVOLUTIONARY_OPERATORS.items():

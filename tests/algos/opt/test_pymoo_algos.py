@@ -30,14 +30,14 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from gemseo.algos.design_space import DesignSpace
-from gemseo.algos.multiobjective_optimization_result import (
+from gemseo.space import DesignSpace
+from gemseo.optimization.multiobjective_result import (
     MultiObjectiveOptimizationResult,
 )
-from gemseo.algos.opt.factory import OptimizationLibraryFactory
-from gemseo.problems.multiobjective_optimization.binh_korn import BinhKorn
-from gemseo.problems.optimization.power_2 import Power2
-from gemseo.problems.optimization.rosenbrock import Rosenbrock
+from gemseo.optimization.factory import OptimizationLibraryFactory
+from gemseo.problem.multiobjective_optimization.binh_korn import BinhKorn
+from gemseo.problem.optimization.power_2 import Power2
+from gemseo.problem.optimization.rosenbrock import Rosenbrock
 from numpy import all as np_all
 from numpy import any as np_any
 from numpy import array
@@ -55,7 +55,7 @@ from gemseo_pymoo.problems.analytical.knapsack import MultiObjectiveKnapsack
 from gemseo_pymoo.problems.analytical.viennet import Viennet
 
 if TYPE_CHECKING:
-    from gemseo.algos.optimization_problem import OptimizationProblem
+    from gemseo.optimization import OptimizationProblem
 
 tolerances = {"ftol_rel": 0.0, "ftol_abs": 0.0, "xtol_rel": 0.0, "xtol_abs": 0.0}
 integer_settings = {"normalize_design_space": False, "stop_crit_n_x": 99}
@@ -113,7 +113,7 @@ def pow2_ineq_int() -> OptimizationProblem:
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
-    power2.design_space.variable_types["x"] = array(["integer"] * 3)
+    {n: v.type for n, v in power2.design_space.variables.items()}["x"] = array(["integer"] * 3)
 
     x_opt = array([1, 1, 0])
     f_opt = Power2().pow2(x_opt)
@@ -210,6 +210,7 @@ def test_so(opt_factory, settings, problem_class, x_opt, f_opt):
     problem.constraints = list(problem.constraints.get_inequality_constraints())
 
     settings = dict(stop_crit_n_hv=999, **tolerances, **settings)
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(problem, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -256,6 +257,7 @@ def test_so_hypervolume(opt_factory, pow2_ineq, settings, caplog):
     x_opt, f_opt = pow2_ineq.solution
 
     settings = dict(max_iter=1000000, stop_crit_n_hv=8, **tolerances, **settings)
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(pow2_ineq, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -277,13 +279,14 @@ def test_hv_ref_point_change(opt_factory, caplog):
         opt_factory: Fixture returning an optimizer factory.
         caplog: Fixture to access and control log capturing.
     """
+    # TODO(bump-gemseo): **kwargs may contain: eval_obs_jac -> evaluate_observable_jacobian, max_design_space_dimension_to_log -> max_input_space_dimension_to_log, skip_int_check (removed)  # noqa: E501
     settings = NSGA2Settings(max_iter=1000, stop_crit_n_hv=5, pop_size=50, **tolerances)
     problem = Viennet()
     algo_name = "PYMOO_NSGA2"
-    opt_lib = opt_factory.create(algo_name=algo_name)
+    opt_lib = opt_factory.create(name=algo_name)
 
     with caplog.at_level(logging.DEBUG, "gemseo_pymoo"):
-        opt_lib.execute(problem, settings_model=settings)
+        opt_lib.execute(problem, settings=settings)
 
     hv_update_count = caplog.text.count("Updating the hypervolume value for the")
     ref_point_change_count = caplog.text.count(
@@ -322,8 +325,11 @@ def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f
         f_opt: The objective value at the optimum point.
     """
     problem = problem_class(*args, **kwargs)
+    # TODO(bump-gemseo): cannot transform: the type of problem.design_space could not be inferred; if it is an instance of DesignSpace, get_size became {receiver}.variables[{name}].size  # noqa: E501
     size = problem.design_space.get_size("x")
+    # TODO(bump-gemseo): cannot transform: the type of problem.design_space could not be inferred; if it is an instance of DesignSpace, get_lower_bound became {receiver}.variables[{name}].lower_bound  # noqa: E501
     lower_bound = problem.design_space.get_lower_bound("x")
+    # TODO(bump-gemseo): cannot transform: the type of problem.design_space could not be inferred; if it is an instance of DesignSpace, get_upper_bound became {receiver}.variables[{name}].upper_bound  # noqa: E501
     upper_bound = problem.design_space.get_upper_bound("x")
     integer_design_space = DesignSpace()
     integer_design_space.add_variable(
@@ -346,6 +352,7 @@ def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f
         **integer_settings,
         **settings,
     )
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(problem, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -381,6 +388,8 @@ def test_ref_directions(opt_factory, pow2_ineq, ref_dirs_settings, algo_name):
     settings = dict(
         max_iter=500, pop_size=20, stop_crit_n_hv=999, **tolerances, **ref_dirs_settings
     )
+    # TODO(bump-gemseo): cannot transform: the Settings class is named by algo_name, which is not a string literal  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(pow2_ineq, algo_name=algo_name, **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
@@ -447,6 +456,7 @@ def test_mo(
         settings.update({"ref_points": np_hstack([reference_points] * n_obj)})
 
     settings = dict(max_iter=700, **tolerances, **settings)
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(problem, **settings)
 
     assert_allclose(res.pareto_front.x_utopia_neighbors, x_utopia_neighbors, atol=atol)
@@ -480,6 +490,7 @@ def test_mo_integer(opt_factory, mo_knapsack):
     # Manually change the maximum number of generations allowed for Pymoo.
     lib.pymoo_n_gen = 20
 
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = lib.execute(mo_knapsack, **settings)
 
     # Known solution (one of the anchor points).
@@ -512,6 +523,8 @@ def test_multiprocessing_constrained(opt_factory, pow2_ineq, normalize):
         "n_processes": 2,
         "normalize_design_space": normalize,
     }
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(pow2_ineq, algo_name="PYMOO_NSGA2", **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
@@ -528,6 +541,8 @@ def test_multiprocessing_unconstrained(opt_factory, pow2_unconstrained):
     x_opt, f_opt = pow2_unconstrained.solution
 
     settings = {"max_iter": 800, "pop_size": 50, "n_processes": 2, "stop_crit_n_x": 999}
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     res = opt_factory.execute(pow2_unconstrained, algo_name="PYMOO_NSGA2", **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
@@ -590,6 +605,7 @@ def test_execution_exceptions(opt_factory, problem, settings, expectation):
         expectation: The expected exception to be raised.
     """
     with expectation:
+        # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
         opt_factory.execute(problem, **settings)
 
 
@@ -610,6 +626,8 @@ def test_hypervolume_check_particularities(opt_factory, mo_knapsack, caplog):
     mo_knapsack.capacity_items = -1
 
     settings = dict(max_gen=6, pop_size=2, **integer_operators, **integer_settings)
+    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     opt_factory.execute(mo_knapsack, algo_name="PYMOO_NSGA2", **settings)
 
     assert "Current hypervolume set to 0!" in caplog.text
@@ -637,6 +655,8 @@ def test_log_integer_problem(opt_factory, mo_knapsack, caplog):
         "crossover": SimulatedBinaryCrossover(repair=RoundingRepair()),
         "mutation": PolynomialMutation(prob=1.0, eta=3.0, repair=RoundingRepair()),
     }
+    # TODO(bump-gemseo): cannot transform: a **kwargs unpack may hold settings as well as other arguments  # noqa: E501
+    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
     opt_factory.execute(
         mo_knapsack,
         algo_name="PYMOO_NSGA2",

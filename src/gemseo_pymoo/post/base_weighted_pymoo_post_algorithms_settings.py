@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from functools import partial
 
-from gemseo.post.base_post_settings import BasePostSettings
-from gemseo.utils.pydantic import copy_field
-from gemseo.utils.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
+from gemseo.post.core.base_post_settings import BasePostSettings
+from gemseo.util.pydantic import copy_field
+from gemseo.util.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
 from pydantic import Field
 from pydantic import NonNegativeFloat
 from pydantic import PositiveFloat

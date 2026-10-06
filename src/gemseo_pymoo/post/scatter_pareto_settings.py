@@ -28,7 +28,7 @@ from __future__ import annotations
 from collections.abc import Sequence  # noqa: TC003
 from typing import TYPE_CHECKING
 
-from gemseo.utils.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
+from gemseo.util.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
 from pydantic import Field
 from pydantic import field_validator
 
@@ -41,8 +41,6 @@ if TYPE_CHECKING:
 
 class ScatterParetoPostSettings(BasePlotPostSettings):
     """The settings for  the Scatter Pareto gemseo-pymoo post-processing class."""
-
-    _TARGET_CLASS_NAME = "ScatterPareto"
 
     points: NDArrayPydantic[float] | None = Field(
         default=None,

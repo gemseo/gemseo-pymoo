@@ -27,8 +27,8 @@ from math import sqrt
 from typing import ClassVar
 
 import matplotlib.pyplot as plt
-from gemseo.algos.pareto.pareto_front import ParetoFront
-from gemseo.post.base_post import BasePost
+from gemseo.optimization.pareto.pareto_front import ParetoFront
+from gemseo.post.core.base_post import BasePost
 from matplotlib.gridspec import GridSpec
 from numpy import atleast_2d
 from prettytable import PrettyTable
@@ -47,7 +47,7 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
     font_size: int = 9
     """The font size for the plot texts."""
 
-    Settings: ClassVar[type[WeightedPostSettings]] = WeightedPostSettings
+    settings_class: ClassVar[type[WeightedPostSettings]] = WeightedPostSettings
 
     def _plot(self, visualization: type[Plot], settings: WeightedPostSettings) -> None:
         """Plot a multi-objective diagram for each set of weights.

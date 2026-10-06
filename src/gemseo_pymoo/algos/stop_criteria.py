@@ -22,7 +22,7 @@
 
 from __future__ import annotations
 
-from gemseo.algos.stop_criteria import TerminationCriterion
+from gemseo.core.problem.termination_criterion import TerminationCriterion
 
 
 class DesignSpaceExploredException(TerminationCriterion):

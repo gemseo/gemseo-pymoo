@@ -19,8 +19,8 @@ from __future__ import annotations
 from functools import partial
 from typing import Any
 
-from gemseo.algos.opt.base_optimizer_settings import BaseOptimizerSettings
-from gemseo.utils.pydantic import copy_field
+from gemseo.optimization.core.base_optimizer_settings import BaseOptimizerSettings
+from gemseo.util.pydantic import copy_field
 from pydantic import Field
 from pydantic import NonNegativeFloat
 from pydantic import NonNegativeInt

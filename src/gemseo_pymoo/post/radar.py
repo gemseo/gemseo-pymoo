@@ -38,7 +38,7 @@ class Radar(MultiObjectiveDiagram):
         pareto front.
     """
 
-    Settings: ClassVar[type[RadarPostSettings]] = RadarPostSettings
+    settings_class: ClassVar[type[RadarPostSettings]] = RadarPostSettings
 
     def _plot(self, settings: RadarPostSettings) -> None:
         """Plot one radar diagram for each set of weights.

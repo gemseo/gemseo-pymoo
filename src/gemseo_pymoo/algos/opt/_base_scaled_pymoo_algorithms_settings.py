@@ -18,16 +18,16 @@ from __future__ import annotations
 
 from functools import partial
 
-from gemseo.algos.opt.base_optimizer_settings import BaseOptimizerSettings
-from gemseo.utils.pydantic import copy_field
-from gemseo.utils.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
+from gemseo.optimization.core.base_optimizer_settings import BaseOptimizerSettings
+from gemseo.util.pydantic import copy_field
+from gemseo.util.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
 from pydantic import Field
 from pydantic import PositiveInt
 from pymoo.core.crossover import Crossover
 from pymoo.core.mutation import Mutation
 from pymoo.core.sampling import Sampling
 from pymoo.core.selection import Selection
-from strenum import StrEnum
+from enum import StrEnum
 
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 

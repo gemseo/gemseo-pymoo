@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from gemseo.algos.pareto.pareto_front import ParetoFront
+from gemseo.optimization.pareto.pareto_front import ParetoFront
 from pymoo.mcdm.high_tradeoff import HighTradeoffPoints
 
 from gemseo_pymoo.post.high_tradeoff_settings import HighTradeOffPostSettings
@@ -50,7 +50,7 @@ class HighTradeOff(ScatterPareto):
         "zorder": 3,
     }
 
-    Settings: ClassVar[type[HighTradeOffPostSettings]] = HighTradeOffPostSettings
+    settings_class: ClassVar[type[HighTradeOffPostSettings]] = HighTradeOffPostSettings
 
     def _plot(self, settings: HighTradeOffPostSettings) -> None:
         """Scatter plot of the pareto front along with the high trade-off points."""

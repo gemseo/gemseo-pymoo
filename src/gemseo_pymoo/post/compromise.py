@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from gemseo.algos.pareto.pareto_front import ParetoFront
+from gemseo.optimization.pareto.pareto_front import ParetoFront
 from numpy import atleast_2d
 
 from gemseo_pymoo.post.compromise_settings import CompromisePostSettings
@@ -44,7 +44,7 @@ class Compromise(ScatterPareto):
 
     fig_name_prefix = "compromise"
 
-    Settings: ClassVar[type[CompromisePostSettings]] = CompromisePostSettings
+    settings_class: ClassVar[type[CompromisePostSettings]] = CompromisePostSettings
 
     def _plot(self, settings: CompromisePostSettings) -> None:
         """Scatter plot of the pareto front along with the compromise points.

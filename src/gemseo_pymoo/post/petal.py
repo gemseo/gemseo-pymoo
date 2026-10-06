@@ -40,7 +40,7 @@ class Petal(MultiObjectiveDiagram):
 
     _TARGET_CLASS_NAME = "Petal"
 
-    Settings: ClassVar[type[PetalPostSettings]] = PetalPostSettings
+    settings_class: ClassVar[type[PetalPostSettings]] = PetalPostSettings
 
     def _plot(self, settings: PetalPostSettings) -> None:
         """Plot one petal diagram for each set of weights.

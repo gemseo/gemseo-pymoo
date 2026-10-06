@@ -16,7 +16,7 @@
 
 from __future__ import annotations
 
-from gemseo.utils.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
+from gemseo.util.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
 from pydantic import Field
 from pydantic import NonNegativeFloat
 from pydantic import PositiveInt
@@ -27,7 +27,6 @@ from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 class RNSGA3Settings(BasePymooSettings):
     """The settings for the PYMOO RNSGA3 algorithm."""
 
-    _TARGET_CLASS_NAME = "PYMOO_RNSGA3"
 
     mu: NonNegativeFloat = Field(
         default=0.1,
