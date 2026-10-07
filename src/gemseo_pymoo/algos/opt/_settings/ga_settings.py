@@ -19,5 +19,5 @@ from __future__ import annotations
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 
 
-class GASettings(BasePymooSettings):
+class PYMOO_GA_Settings(BasePymooSettings):  # noqa: N801
     """The settings for the PYMOO GA algorithm."""

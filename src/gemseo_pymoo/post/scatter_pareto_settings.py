@@ -12,15 +12,6 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-# Lesser General Public License for more details.
-#
-# You should have received a copy of the GNU Lesser General Public License
-# along with this program; if not, write to the Free Software Foundation,
-# Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 """Settings for post-processing."""
 
 from __future__ import annotations
@@ -39,7 +30,7 @@ if TYPE_CHECKING:
     from pydantic import ValidationInfo
 
 
-class ScatterParetoPostSettings(BasePlotPostSettings):
+class ScatterPareto_Settings(BasePlotPostSettings):  # noqa: N801
     """The settings for  the Scatter Pareto gemseo-pymoo post-processing class."""
 
     points: NDArrayPydantic[float] | None = Field(

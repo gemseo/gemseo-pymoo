@@ -24,7 +24,7 @@ from pydantic import PositiveInt
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 
 
-class RNSGA3Settings(BasePymooSettings):
+class PYMOO_RNSGA3_Settings(BasePymooSettings):  # noqa: N801
     """The settings for the PYMOO RNSGA3 algorithm."""
 
     mu: NonNegativeFloat = Field(

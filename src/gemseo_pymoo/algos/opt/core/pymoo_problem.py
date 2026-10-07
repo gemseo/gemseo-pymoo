@@ -250,19 +250,15 @@ class PymooProblem(Problem):
         Returns:
             The objectives and the constraints evaluations.
         """
-        sample_to_design = self.optimization_problem.design_space.untransform_vect
-        round_vect = self.optimization_problem.design_space.round_vect
         database = self.optimization_problem.database
+        # The database is shared with the problem built by the user,
+        # hence its keys are expressed in the original design space.
+        to_original_space = self._driver._transformation.inverse_transform_value
 
         # Initialize the order as it is not necessarily guaranteed
         # when using parallel execution.
         for x_i in design_variables:
-            if self.normalize_design_space:
-                x_u = sample_to_design(x_i)
-                x_r = round_vect(x_u)
-                database.store(x_r, {})
-            else:
-                database.store(x_i, {})
+            database.store(to_original_space(x_i), {})
 
         # Define a callback function to store the samples on the fly
         # during the parallel execution.
@@ -277,15 +273,10 @@ class PymooProblem(Problem):
                 outputs: The outputs of the parallel execution.
             """
             outs, _ = outputs
-            if self.normalize_design_space:
-                x_u_ = sample_to_design(design_variables[index])
-                x_r_ = round_vect(x_u_)
-            else:
-                x_r_ = design_variables[index]
-            database.store(x_r_, outs)
+            database.store(to_original_space(design_variables[index]), outs)
 
         # The list of inputs of the tasks is the list of samples.
-        self._parallel.execute(design_variables, exec_callbacks=store_callback)
+        self._parallel.execute(design_variables, exec_callbacks=[store_callback])
 
         # We added empty entries by default to keep order in the database
         # but when the calculation point is failed, this is not consistent
@@ -295,13 +286,8 @@ class PymooProblem(Problem):
         # Retrieve objectives and constraints from database.
         obj, cstrs = [], []
         for x_i in design_variables:
-            # Unormalize vector to access the right key in the database.
-            if self.normalize_design_space:
-                x_u = sample_to_design(x_i)
-                x_i = round_vect(x_u)
-
             # Dictionary with all functions evaluation for the current key x_i.
-            funcs = database.get(x_i)
+            funcs = database.get(to_original_space(x_i))
 
             if self.n_constr:
                 c_values = [

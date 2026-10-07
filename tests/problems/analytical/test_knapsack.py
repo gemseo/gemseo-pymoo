@@ -177,11 +177,11 @@ def test_optimization(knapsack_max_items):
     x_opt, f_opt = knapsack_max_items.solution
 
     options = dict(max_iter=800, max_gen=20, **integer_operators, **integer_options)
-    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
-    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
-    res = OptimizationLibraryFactory().execute(
-        knapsack_max_items, algo_name="PYMOO_NSGA2", **options
-    )
+    algo_name = "PYMOO_NSGA2"
+    factory = OptimizationLibraryFactory()
+    lib = factory.create(algo_name)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**options)
+    res = lib.execute(knapsack_max_items, settings=settings_obj)
 
     assert_array_equal(x_opt, res.x_opt)
     assert_array_equal(f_opt, res.f_opt)
@@ -196,11 +196,11 @@ def test_mo_maximize(mo_knapsack):
     mo_knapsack.minimize_objective = False
 
     options = dict(max_iter=500, max_gen=20, **integer_operators, **integer_options)
-    # TODO(bump-gemseo): cannot transform: no Settings class PYMOO_NSGA2_Settings in the griffe dump to gather the settings into  # noqa: E501
-    # TODO(bump-gemseo): **kwargs may contain: settings_model -> settings  # noqa: E501
-    res = OptimizationLibraryFactory().execute(
-        mo_knapsack, algo_name="PYMOO_NSGA2", **options
-    )
+    algo_name = "PYMOO_NSGA2"
+    factory = OptimizationLibraryFactory()
+    lib = factory.create(algo_name)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**options)
+    res = lib.execute(mo_knapsack, settings=settings_obj)
 
     # Known solution (one of the anchor points).
     anchor_x = zeros(10)

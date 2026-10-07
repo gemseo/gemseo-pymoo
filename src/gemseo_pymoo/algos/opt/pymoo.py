@@ -61,11 +61,11 @@ from pymoo.util.reference_direction import MultiLayerReferenceDirectionFactory  
 from pymoo.util.reference_direction import ReferenceDirectionFactory  # noqa: TC002
 
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
-from gemseo_pymoo.algos.opt._settings.ga_settings import GASettings
-from gemseo_pymoo.algos.opt._settings.nsga2_settings import NSGA2Settings
-from gemseo_pymoo.algos.opt._settings.nsga3_settings import NSGA3Settings
-from gemseo_pymoo.algos.opt._settings.rnsga3_settings import RNSGA3Settings
-from gemseo_pymoo.algos.opt._settings.unsga3_settings import UNSGA3Settings
+from gemseo_pymoo.algos.opt._settings.ga_settings import PYMOO_GA_Settings
+from gemseo_pymoo.algos.opt._settings.nsga2_settings import PYMOO_NSGA2_Settings
+from gemseo_pymoo.algos.opt._settings.nsga3_settings import PYMOO_NSGA3_Settings
+from gemseo_pymoo.algos.opt._settings.rnsga3_settings import PYMOO_RNSGA3_Settings
+from gemseo_pymoo.algos.opt._settings.unsga3_settings import PYMOO_UNSGA3_Settings
 from gemseo_pymoo.algos.opt.core.pymoo_problem import PymooProblem
 from gemseo_pymoo.algos.stop_criteria import DesignSpaceExploredException
 from gemseo_pymoo.algos.stop_criteria import HyperVolumeToleranceReached
@@ -191,7 +191,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=False,
             website=f"{__DOC}soo/ga.html",
-            settings_class=GASettings,
+            settings_class=PYMOO_GA_Settings,
         ),
         "PYMOO_NSGA2": PymooAlgorithmDescription(
             algorithm_name="NSGA2",
@@ -206,7 +206,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga2.html",
-            settings_class=NSGA2Settings,
+            settings_class=PYMOO_NSGA2_Settings,
         ),
         "PYMOO_NSGA3": PymooAlgorithmDescription(
             algorithm_name="NSGA3",
@@ -221,7 +221,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/nsga3.html",
-            settings_class=NSGA3Settings,
+            settings_class=PYMOO_NSGA3_Settings,
         ),
         "PYMOO_UNSGA3": PymooAlgorithmDescription(
             algorithm_name="UNSGA3",
@@ -233,7 +233,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/unsga3.html",
-            settings_class=UNSGA3Settings,
+            settings_class=PYMOO_UNSGA3_Settings,
         ),
         "PYMOO_RNSGA3": PymooAlgorithmDescription(
             algorithm_name="RNSGA3",
@@ -247,7 +247,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             positive_constraints=True,
             handle_multiobjective=True,
             website=f"{__DOC}moo/rnsga3.html",
-            settings_class=RNSGA3Settings,
+            settings_class=PYMOO_RNSGA3_Settings,
         ),
     }
 
@@ -422,9 +422,12 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             self.HV_TOL_ABS: settings_.pop(self.HV_TOL_ABS),
             self.STOP_CRIT_N_HV: settings_.pop(self.STOP_CRIT_N_HV),
         }
+        # GEMSEO already iterates on a working problem
+        # whose design space is normalized when requested,
+        # so PymooProblem must not normalize the design variables again.
         pymoo_problem = PymooProblem(
             problem,
-            self._settings.normalize_design_space,
+            False,
             self,
             **pymoo_problem_settings,
         )

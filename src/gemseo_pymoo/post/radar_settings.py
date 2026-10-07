@@ -30,5 +30,5 @@ from gemseo_pymoo.post.base_weighted_pymoo_post_algorithms_settings import (
 )
 
 
-class RadarPostSettings(WeightedPostSettings):
+class Radar_Settings(WeightedPostSettings):  # noqa: N801
     """The settings for the Radar gemseo-pymoo post-processing class."""

@@ -19,5 +19,5 @@ from __future__ import annotations
 from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
 
 
-class NSGA2Settings(BasePymooSettings):
+class PYMOO_NSGA2_Settings(BasePymooSettings):  # noqa: N801
     """The settings for the PYMOO NSGA2 algorithm."""

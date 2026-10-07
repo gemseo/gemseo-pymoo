@@ -21,5 +21,5 @@ from gemseo_pymoo.algos.opt._base_scaled_pymoo_algorithms_settings import (
 )
 
 
-class NSGA3Settings(BaseScaledPymooAlgorithmsSettings):
+class PYMOO_NSGA3_Settings(BaseScaledPymooAlgorithmsSettings):  # noqa: N801
     """The settings for the PYMOO NSGA3 algorithm."""
