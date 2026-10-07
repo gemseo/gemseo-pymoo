@@ -531,7 +531,7 @@ def test_multiprocessing_constrained(opt_factory, pow2_ineq, normalize):
     }
     algo_name = "PYMOO_NSGA2"
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(pow2_ineq, settings=settings_obj)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
@@ -550,7 +550,7 @@ def test_multiprocessing_unconstrained(opt_factory, pow2_unconstrained):
     settings = {"max_iter": 800, "pop_size": 50, "n_processes": 2, "stop_crit_n_x": 999}
     algo_name = "PYMOO_NSGA2"
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(pow2_unconstrained, settings=settings_obj)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
