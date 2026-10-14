@@ -1,2 +1,5 @@
 include:
   - component: gitlab.com/gemseo/dev/ci/pipeline@1.1.0
+    inputs:
+      # pymoo publishes no wheels for the later Python versions.
+      py_versions: "3.11 3.12 3.13"
