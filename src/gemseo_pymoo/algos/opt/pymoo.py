@@ -104,7 +104,8 @@ class PymooAlgorithmDescription(OptimizationAlgorithmDescription):
 class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
     """Pymoo optimization library interface.
 
-    See :class:`gemseo.algos.opt.optimization_library.OptimizationLibrary`.
+    See
+    [BaseOptimizationLibrary][gemseo.optimization.core.base_optimization_library.BaseOptimizationLibrary].
     """
 
     __DOC: Final[str] = "https://www.pymoo.org/algorithms/"
@@ -273,7 +274,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         """Check if the algorithm is capable of handling the optimization problem.
 
         All algorithms implemented are capable of handling  multi-objective problems,
-        except the :class:`~pymoo.algorithms.soo.nonconvex.ga.GA` one.
+        except the [`GA`](https://pymoo.org/algorithms/soo/ga.html) one.
 
         Args:
             opt_problem: The problem to be solved.
@@ -311,7 +312,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             TypeError: If the ``operator_instance`` is not an instance of the required
                 ``operator_class``.
             ValueError: If ``operator_instance`` refers to the mutation operator
-                :class:`~pymoo.operators.mutation.pm.PolynomialMutation` and at least
+                [`PolynomialMutation`](https://pymoo.org/operators/mutation.html) and at
+                least
                 one design variable has equal lower and upper bounds.
         """
         if not isinstance(operator_instance, operator_class):
@@ -340,10 +342,11 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         r"""Return the reference directions.
 
         Get the reference directions using
-        :meth:`pymoo.factory.get_reference_directions` and based on the mandatory
+        [`get_reference_directions`](https://pymoo.org/misc/reference_directions.html)
+        and based on the mandatory
         argument ``ref_dirs_name``.
 
-        See `Reference Directions <https://pymoo.org/misc/reference_directions.html>`_
+        See [Reference Directions](https://pymoo.org/misc/reference_directions.html)
 
         Args:
             ref_dirs_name: The reference directions name.
@@ -545,9 +548,10 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         """Return the optimization result adapted to the dimension of the problem.
 
         Return an
-        :class:`~gemseo.algos.opt_result.OptimizationResult` instance adapted for
+        [OptimizationResult][gemseo.optimization.result.OptimizationResult]
+        instance adapted for
         multi-objective results (see
-        :class:`~gemseo_pymoo.algos.opt_result_mo.MultiObjectiveOptimizationResult`).
+        [MultiObjectiveOptimizationResult][gemseo.optimization.multiobjective_result.MultiObjectiveOptimizationResult]).
 
         Args:
             problem: The problem to be solved.
@@ -590,8 +594,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         Takes into account some termination criteria specific for multi-objective
         and/or mixed variables problems:
 
-            - :class:`~gemseo_pymoo.algos.stop_criteria.DesignSpaceExploredException`
-            - :class:`~gemseo_pymoo.algos.stop_criteria.MaxGenerationsReached`.
+            - [DesignSpaceExploredException][gemseo_pymoo.algos.stop_criteria.DesignSpaceExploredException]
+            - [MaxGenerationsReached][gemseo_pymoo.algos.stop_criteria.MaxGenerationsReached].
 
         Args:
             problem: The problem to be solved.
@@ -599,7 +603,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
 
         Returns:
             An optimization result object.
-        """
+        """  # noqa: E501
         if isinstance(termination_criterion, DesignSpaceExploredException):
             message = (
                 f"All {self._ds_size} points of the design space have been explored. "

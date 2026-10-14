@@ -45,7 +45,7 @@ PlotPropertiesType = dict[str, str | int | float | bool]
 class ScatterPareto(BasePost[ScatterPareto_Settings]):
     """Scatter plot with pareto points and points of interest.
 
-    See `Scatter <https://pymoo.org/visualization/scatter.html>`_.
+    See [Scatter](https://pymoo.org/visualization/scatter.html).
 
     Note:
         This post-processor assumes the optimization has converged to a well-defined

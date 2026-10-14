@@ -31,7 +31,7 @@ from gemseo_pymoo.post.radar_settings import Radar_Settings
 
 
 class Radar(MultiObjectiveDiagram):
-    """`Radar plots <https://pymoo.org/visualization/radar.html>`_.
+    """[Radar plots](https://pymoo.org/visualization/radar.html).
 
     Note:
         This post-processor assumes the optimization has converged to a well-defined
@@ -43,7 +43,7 @@ class Radar(MultiObjectiveDiagram):
     def _plot(self, settings: Radar_Settings) -> None:
         """Plot one radar diagram for each set of weights.
 
-        A `scalarization function <https://pymoo.org/misc/decomposition.html>`_ is used
+        A [scalarization function](https://pymoo.org/misc/decomposition.html) is used
         to transform the multi-objective functions into a single-objective.
 
         Args:

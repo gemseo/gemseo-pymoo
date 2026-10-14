@@ -31,7 +31,7 @@ from gemseo_pymoo.post.petal_settings import Petal_Settings
 
 
 class Petal(MultiObjectiveDiagram):
-    """`Petal diagrams <https://pymoo.org/visualization/petal.html>`_).
+    """[Petal diagrams](https://pymoo.org/visualization/petal.html).
 
     Note:
         This post-processor assumes the optimization has converged to a well-defined
@@ -45,7 +45,7 @@ class Petal(MultiObjectiveDiagram):
     def _plot(self, settings: Petal_Settings) -> None:
         """Plot one petal diagram for each set of weights.
 
-        A `scalarization function <https://pymoo.org/misc/decomposition.html>`_ is used
+        A [scalarization function](https://pymoo.org/misc/decomposition.html) is used
         to transform the multi-objective functions into a single-objective.
         """
         super()._plot(visualization=PymooPetal, settings=settings)

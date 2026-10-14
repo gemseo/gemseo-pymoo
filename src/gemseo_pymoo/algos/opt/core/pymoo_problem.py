@@ -19,7 +19,7 @@
 #                           documentation
 #        :author: Gabriel Max DE MENDONÇA ABRANTES
 #                 François Gallard
-"""An adapter for pymoo :class:`~pymoo.core.problem.Problem`."""
+"""An adapter for pymoo [Problem][pymoo.core.problem.Problem]."""
 
 from __future__ import annotations
 
@@ -118,7 +118,8 @@ class PymooProblem(Problem):
         """Initialize from a GEMSEO optimization problem.
 
         It also sets up a parallel object
-        :class:`~gemseo.core.parallel_execution.ParallelExecution` for
+        [CallableParallelExecution][gemseo.core.parallel_execution.callable_parallel_execution.CallableParallelExecution]
+        for
         multiprocessing purposes.
 
         Args:

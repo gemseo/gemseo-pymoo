@@ -37,7 +37,7 @@ class Compromise(ScatterPareto):
     """Scatter plot with pareto front and compromise points.
 
     See
-    `Compromise Programming <https://pymoo.org/mcdm/index.html#Compromise-Programming>`_.
+    [Compromise Programming](https://pymoo.org/mcdm/index.html#Compromise-Programming).
     """
 
     fig_title = "Compromise Points"
@@ -50,7 +50,7 @@ class Compromise(ScatterPareto):
         """Scatter plot of the pareto front along with the compromise points.
 
         The compromise points are calculated using a
-        `scalarization function <https://pymoo.org/misc/decomposition.html>`_).
+        [scalarization function](https://pymoo.org/misc/decomposition.html)).
 
         Raises:
             TypeError: If the scalarization function is not an instance of

@@ -52,7 +52,7 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
     def _plot(self, visualization: type[Plot], settings: WeightedPostSettings) -> None:
         """Plot a multi-objective diagram for each set of weights.
 
-        A `scalarization function <https://pymoo.org/misc/decomposition.html>`_ is used
+        A [scalarization function](https://pymoo.org/misc/decomposition.html) is used
         to transform the multi-objective functions into a single-objective.
 
         Raises:

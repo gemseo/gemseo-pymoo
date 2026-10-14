@@ -63,9 +63,10 @@ class Viennet(OptimizationProblem):
     ) -> None:
         """The constructor.
 
-        Initialize the Viennet :class:`~gemseo.algos.opt_problem.OptimizationProblem`
-        by defining the :class:`~gemseo.algos.design_space.DesignSpace` and the
-        objective function.
+        Initialize the Viennet
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective function.
 
         Args:
             lower_bound: The lower bound (common value to all variables).

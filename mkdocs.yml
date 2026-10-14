@@ -43,6 +43,7 @@ plugins:
         - https://numpy.org/doc/stable/objects.inv
         - https://docs.scipy.org/doc/scipy/objects.inv
         - https://openturns.github.io/openturns/latest/objects.inv
+        - https://pymoo.org/objects.inv
         - https://scikit-learn.org/stable/objects.inv
         options:
           extensions:

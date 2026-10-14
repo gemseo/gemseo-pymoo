@@ -68,8 +68,10 @@ class ChankongHaimes(OptimizationProblem):
         """The constructor.
 
         Initialize the ChankongHaimes
-        :class:`~gemseo.algos.opt_problem.OptimizationProblem` by defining the
-        :class:`~gemseo.algos.design_space.DesignSpace` and the objective and
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the
+        [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective and
         constraints functions.
 
         Args:
