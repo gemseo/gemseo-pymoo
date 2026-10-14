@@ -50,7 +50,7 @@ integer_options = {"normalize_design_space": False, "stop_crit_n_x": 99}
 
 @pytest.fixture
 def knapsack_max_items() -> Knapsack:
-    """Create a :class:`.Knapsack` optimization problem.
+    """Create a `Knapsack` optimization problem.
 
     Returns:
         A Knapsack instance constrained by the number of items.
@@ -71,7 +71,7 @@ def knapsack_max_items() -> Knapsack:
 
 @pytest.fixture
 def mo_knapsack() -> MultiObjectiveKnapsack:
-    """Create a :class:`.MultiObjectiveKnapsack` optimization problem.
+    """Create a `MultiObjectiveKnapsack` optimization problem.
 
     Returns:
         A MultiObjectiveKnapsack instance.
@@ -117,10 +117,10 @@ def mo_knapsack() -> MultiObjectiveKnapsack:
     ],
 )
 def test_exceptions(args, expectation):
-    """Test the exceptions raised by :class:`.Knapsack`.
+    """Test the exceptions raised by `Knapsack`.
 
     Args:
-        args: The arguments for the :class:`.Knapsack`.
+        args: The arguments for the `Knapsack`.
         expectation: The expected exception.
     """
     with expectation:
@@ -128,7 +128,7 @@ def test_exceptions(args, expectation):
 
 
 def test_warnings(caplog):
-    """Test the warnings raised by :class:`.Knapsack`.
+    """Test the warnings raised by `Knapsack`.
 
     Args:
         caplog: Fixture to access and control log capturing.
@@ -157,10 +157,10 @@ def test_warnings(caplog):
     ],
 )
 def test_problem_creator(args, expectation):
-    """Test the :meth:`.create_random_knapsack_problem` method.
+    """Test the `create_random_knapsack_problem` method.
 
     Args:
-        args: The arguments for the :meth:`.create_random_knapsack_problem`.
+        args: The arguments for the `create_random_knapsack_problem`.
         expectation: The expected exception.
     """
     with expectation:
@@ -180,7 +180,7 @@ def test_optimization(knapsack_max_items):
     algo_name = "PYMOO_NSGA2"
     factory = OptimizationLibraryFactory()
     lib = factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**options)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**options)
     res = lib.execute(knapsack_max_items, settings=settings_obj)
 
     assert_array_equal(x_opt, res.x_opt)
@@ -199,7 +199,7 @@ def test_mo_maximize(mo_knapsack):
     algo_name = "PYMOO_NSGA2"
     factory = OptimizationLibraryFactory()
     lib = factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**options)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**options)
     res = lib.execute(mo_knapsack, settings=settings_obj)
 
     # Known solution (one of the anchor points).

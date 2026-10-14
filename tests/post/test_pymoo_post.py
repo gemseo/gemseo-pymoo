@@ -52,7 +52,7 @@ def problem_1obj() -> OptimizationProblem:
     """Create an optimization problem with 1 objective ready to be post-processed.
 
     Returns:
-        A :class:`.Power2` instance.
+        A `Power2` instance.
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
@@ -68,7 +68,7 @@ def problem_2obj() -> OptimizationProblem:
     """Create an optimization problem with 2 objectives ready to be post-processed.
 
     Returns:
-        A :class:`.ChankongHaimes` instance.
+        A `ChankongHaimes` instance.
     """
     problem = ChankongHaimes()
     factory = OptimizationLibraryFactory()
@@ -83,7 +83,7 @@ def problem_3obj() -> OptimizationProblem:
     """Create an optimization problem with 3 objectives ready to be post-processed.
 
     Returns:
-        A :class:`.Viennet` instance.
+        A `Viennet` instance.
     """
     problem = Viennet()
     factory = OptimizationLibraryFactory()
@@ -95,7 +95,7 @@ def problem_3obj() -> OptimizationProblem:
 
 @pytest.fixture
 def post_factory() -> PostFactory:
-    """Create a :class:`gemseo.post.post_factory.PostFactory` instance.
+    """Create a `PostFactory` instance.
 
     Returns:
         A post-processing factory instance.

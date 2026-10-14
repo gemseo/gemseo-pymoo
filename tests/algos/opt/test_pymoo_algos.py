@@ -70,10 +70,10 @@ class DummyMutation:
 
 @pytest.fixture
 def pow2_ineq() -> OptimizationProblem:
-    """Create a :class:`.Power2` problem with only the inequality constraints.
+    """Create a `Power2` problem with only the inequality constraints.
 
     Returns:
-        A :class:`.Power2` instance.
+        A `Power2` instance.
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
@@ -87,10 +87,10 @@ def pow2_ineq() -> OptimizationProblem:
 
 @pytest.fixture
 def pow2_unconstrained() -> OptimizationProblem:
-    """Create an unconstrained :class:`.Power2` problem.
+    """Create an unconstrained `Power2` problem.
 
     Returns:
-        A :class:`.Power2` instance.
+        A `Power2` instance.
     """
     power2 = Power2()
     power2.constraints = []
@@ -107,7 +107,7 @@ def pow2_ineq_int() -> OptimizationProblem:
     """Create a Power2 problem with integer variables and only inequality constraints.
 
     Returns:
-        A :class:`.Power2` instance.
+        A `Power2` instance.
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
@@ -124,7 +124,7 @@ def pow2_ineq_int() -> OptimizationProblem:
 
 @pytest.fixture
 def mo_knapsack() -> MultiObjectiveKnapsack:
-    """Create a :class:`.MultiObjectiveKnapsack` optimization problem.
+    """Create a `MultiObjectiveKnapsack` optimization problem.
 
     Returns:
         A MultiObjectiveKnapsack instance.
@@ -142,7 +142,7 @@ def opt_factory() -> OptimizationLibraryFactory:
     """Create an optimizer factory instance.
 
     Returns:
-        A :class:`.OptimizationLibraryFactory` instance.
+        An `OptimizationLibraryFactory` instance.
     """
     return OptimizationLibraryFactory()
 
@@ -177,7 +177,7 @@ def test_operators_settings(opt_factory, algo_name):
 
     lib = opt_factory.create(algo_name)
     with pytest.raises(ValidationError):
-        lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+        lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
 
 
 @pytest.mark.parametrize(
@@ -212,7 +212,7 @@ def test_so(opt_factory, settings, problem_class, x_opt, f_opt):
     settings = dict(stop_crit_n_hv=999, **tolerances, **settings)
     algo_name = settings.pop("algo_name")
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(problem, settings=settings_obj)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -261,7 +261,7 @@ def test_so_hypervolume(opt_factory, pow2_ineq, settings, caplog):
     settings = dict(max_iter=1000000, stop_crit_n_hv=8, **tolerances, **settings)
     algo_name = settings.pop("algo_name")
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(pow2_ineq, settings=settings_obj)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -356,7 +356,7 @@ def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f
     )
     algo_name = settings.pop("algo_name")
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(problem, settings=settings_obj)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
@@ -393,7 +393,7 @@ def test_ref_directions(opt_factory, pow2_ineq, ref_dirs_settings, algo_name):
         max_iter=500, pop_size=20, stop_crit_n_hv=999, **tolerances, **ref_dirs_settings
     )
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(pow2_ineq, settings=settings_obj)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
@@ -462,7 +462,7 @@ def test_mo(
     settings = dict(max_iter=700, **tolerances, **settings)
     algo_name = settings.pop("algo_name")
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(problem, settings=settings_obj)
 
     assert_allclose(res.pareto_front.x_utopia_neighbors, x_utopia_neighbors, atol=atol)
@@ -496,7 +496,7 @@ def test_mo_integer(opt_factory, mo_knapsack):
     # Manually change the maximum number of generations allowed for Pymoo.
     lib.pymoo_n_gen = 20
 
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     res = lib.execute(mo_knapsack, settings=settings_obj)
 
     # Known solution (one of the anchor points).
@@ -615,7 +615,7 @@ def test_execution_exceptions(opt_factory, problem, settings, expectation):
     with expectation:
         algo_name = settings.pop("algo_name")
         lib = opt_factory.create(algo_name)
-        settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+        settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
         lib.execute(problem, settings=settings_obj)
 
 
@@ -638,7 +638,7 @@ def test_hypervolume_check_particularities(opt_factory, mo_knapsack, caplog):
     settings = dict(max_gen=6, pop_size=2, **integer_operators, **integer_settings)
     algo_name = "PYMOO_NSGA2"
     lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
     lib.execute(mo_knapsack, settings=settings_obj)
 
     assert "Current hypervolume set to 0!" in caplog.text
@@ -669,7 +669,7 @@ def test_log_integer_problem(opt_factory, mo_knapsack, caplog):
     algo_name = "PYMOO_NSGA2"
     lib = opt_factory.create(algo_name)
     settings_dict = dict(max_iter=1, **operators, **integer_settings)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].Settings(**settings_dict)
+    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings_dict)
     lib.execute(mo_knapsack, settings=settings_obj)
     assert (
         "gemseo_pymoo.algos.opt.pymoo",

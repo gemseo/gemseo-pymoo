@@ -61,7 +61,7 @@ from gemseo_pymoo.post.scatter_pareto_settings import ScatterPareto_Settings
     ],
 )
 def test_array_validation_function(settings_model, setting_name, setting_value, fail):
-    """Test the array validator defined in the :class:`.BasePymooPostSettings`."""
+    """Test the array validator defined in the `BasePymooPostSettings`."""
     if fail:
         with pytest.raises(
             ValueError,
