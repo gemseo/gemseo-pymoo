@@ -174,11 +174,11 @@ def test_operators_settings(opt_factory, algo_name):
         (Rosenbrock, array([1, 1]), 0),
     ],
 )
-def test_so(opt_factory, settings, problem_class, x_opt, f_opt):
+def test_so(execute_algo, settings, problem_class, x_opt, f_opt):
     """Test the optimization of single-objective problems.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         settings: The settings for the optimization execution.
         problem_class: The optimization problem class.
         x_opt: The design variables values at the optimum point.
@@ -190,10 +190,7 @@ def test_so(opt_factory, settings, problem_class, x_opt, f_opt):
     problem.constraints = list(problem.constraints.get_inequality_constraints())
 
     settings = dict(stop_crit_n_hv=999, **tolerances, **settings)
-    algo_name = settings.pop("algo_name")
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(problem, settings=settings_obj)
+    res = execute_algo(problem, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
@@ -224,14 +221,14 @@ def test_so(opt_factory, settings, problem_class, x_opt, f_opt):
         },
     ],
 )
-def test_so_hypervolume(opt_factory, pow2_ineq, settings, caplog):
+def test_so_hypervolume(execute_algo, pow2_ineq, settings, caplog):
     """Test the hypervolume convergence of a single-objective problem.
 
     The maximum number of iterations is set to a very high number,
     so that the problem is expected to converge according to hypervolume criterion.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         pow2_ineq: Fixture returning the problem to be optimized.
         settings: The settings for the optimization execution.
         caplog: Fixture to access and control log capturing.
@@ -239,10 +236,7 @@ def test_so_hypervolume(opt_factory, pow2_ineq, settings, caplog):
     x_opt, f_opt = pow2_ineq.solution
 
     settings = dict(max_iter=1000000, stop_crit_n_hv=8, **tolerances, **settings)
-    algo_name = settings.pop("algo_name")
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(pow2_ineq, settings=settings_obj)
+    res = execute_algo(pow2_ineq, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
@@ -297,11 +291,11 @@ def test_hv_ref_point_change(opt_factory, caplog):
         (Rosenbrock, [], {}, array([1, 1]), 0),
     ],
 )
-def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f_opt):
+def test_so_integer(execute_algo, settings, problem_class, args, kwargs, x_opt, f_opt):
     """Test the optimization of single-objective problems with integer variables.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         settings: The settings for the optimization execution.
         problem_class: The optimization problem class.
         args: The arguments for the optimization problem class.
@@ -334,10 +328,7 @@ def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f
         **integer_settings,
         **settings,
     )
-    algo_name = settings.pop("algo_name")
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(problem, settings=settings_obj)
+    res = execute_algo(problem, **settings)
 
     assert_allclose(x_opt, res.x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
@@ -358,11 +349,11 @@ def test_so_integer(opt_factory, settings, problem_class, args, kwargs, x_opt, f
     ],
 )
 @pytest.mark.parametrize("algo_name", ["PYMOO_NSGA3", "PYMOO_UNSGA3"])
-def test_ref_directions(opt_factory, pow2_ineq, ref_dirs_settings, algo_name):
+def test_ref_directions(execute_algo, pow2_ineq, ref_dirs_settings, algo_name):
     """Test the different reference directions.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         pow2_ineq: Fixture returning the problem to be optimized.
         ref_dirs_settings: The reference direction settings.
         algo_name: The name of the optimization algorithm.
@@ -372,9 +363,7 @@ def test_ref_directions(opt_factory, pow2_ineq, ref_dirs_settings, algo_name):
     settings = dict(
         max_iter=500, pop_size=20, stop_crit_n_hv=999, **tolerances, **ref_dirs_settings
     )
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(pow2_ineq, settings=settings_obj)
+    res = execute_algo(pow2_ineq, algo_name, **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
@@ -411,7 +400,7 @@ def test_ref_directions(opt_factory, pow2_ineq, ref_dirs_settings, algo_name):
     ],
 )
 def test_mo(
-    opt_factory,
+    execute_algo,
     settings,
     problem_class,
     x_utopia_neighbors,
@@ -421,7 +410,7 @@ def test_mo(
     """Test the optimization of multi-objectives problems.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         settings: The settings for the optimization execution.
         problem_class: The optimization problem class.
         x_utopia_neighbors: The design variables of the pareto points with the minimum
@@ -440,10 +429,7 @@ def test_mo(
         settings.update({"ref_points": np_hstack([reference_points] * n_obj)})
 
     settings = dict(max_iter=700, **tolerances, **settings)
-    algo_name = settings.pop("algo_name")
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(problem, settings=settings_obj)
+    res = execute_algo(problem, **settings)
 
     assert_allclose(res.pareto_front.x_utopia_neighbors, x_utopia_neighbors, atol=atol)
 
@@ -493,11 +479,11 @@ def test_mo_integer(opt_factory, mo_knapsack):
 
 
 @pytest.mark.parametrize("normalize", [True, False])
-def test_multiprocessing_constrained(opt_factory, pow2_ineq, normalize):
+def test_multiprocessing_constrained(execute_algo, pow2_ineq, normalize):
     """Test the multiprocessing option for a constrained problem.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         pow2_ineq: Fixture returning the problem to be optimized.
         normalize: Whether to normalize the design space.
     """
@@ -509,29 +495,23 @@ def test_multiprocessing_constrained(opt_factory, pow2_ineq, normalize):
         "n_processes": 2,
         "normalize_design_space": normalize,
     }
-    algo_name = "PYMOO_NSGA2"
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(pow2_ineq, settings=settings_obj)
+    res = execute_algo(pow2_ineq, "PYMOO_NSGA2", **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
 
 
-def test_multiprocessing_unconstrained(opt_factory, pow2_unconstrained):
+def test_multiprocessing_unconstrained(execute_algo, pow2_unconstrained):
     """Test the multiprocessing option for an unconstrained problem.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         pow2_unconstrained: Fixture returning the problem to be optimized.
     """
     x_opt, f_opt = pow2_unconstrained.solution
 
     settings = {"max_iter": 800, "pop_size": 50, "n_processes": 2, "stop_crit_n_x": 999}
-    algo_name = "PYMOO_NSGA2"
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    res = lib.execute(pow2_unconstrained, settings=settings_obj)
+    res = execute_algo(pow2_unconstrained, "PYMOO_NSGA2", **settings)
 
     assert_allclose(res.x_opt, x_opt, atol=1e-1)
     assert abs(f_opt - res.f_opt) < 1e-1
@@ -583,27 +563,24 @@ def test_multiprocessing_unconstrained(opt_factory, pow2_unconstrained):
         ),
     ],
 )
-def test_execution_exceptions(opt_factory, problem, settings, expectation):
+def test_execution_exceptions(execute_algo, problem, settings, expectation):
     """Test different exceptions raised during the optimization execution.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         problem: The problem to be optimized.
         settings: The settings for the optimization execution.
         expectation: The expected exception to be raised.
     """
     with expectation:
-        algo_name = settings.pop("algo_name")
-        lib = opt_factory.create(algo_name)
-        settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-        lib.execute(problem, settings=settings_obj)
+        execute_algo(problem, **settings)
 
 
-def test_hypervolume_check_particularities(opt_factory, mo_knapsack, caplog):
+def test_hypervolume_check_particularities(execute_algo, mo_knapsack, caplog):
     """Test the hypervolume stop criterion with an unfeasible problem.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         mo_knapsack: Fixture returning the problem to be optimized.
         caplog: Fixture to access and control log capturing.
     """
@@ -616,16 +593,13 @@ def test_hypervolume_check_particularities(opt_factory, mo_knapsack, caplog):
     mo_knapsack.capacity_items = -1
 
     settings = dict(max_gen=6, pop_size=2, **integer_operators, **integer_settings)
-    algo_name = "PYMOO_NSGA2"
-    lib = opt_factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings)
-    lib.execute(mo_knapsack, settings=settings_obj)
+    execute_algo(mo_knapsack, "PYMOO_NSGA2", **settings)
 
     assert "Current hypervolume set to 0!" in caplog.text
     assert "Hypervolume stopping criterion is ignored!" in caplog.text
 
 
-def test_log_integer_problem(opt_factory, mo_knapsack, caplog):
+def test_log_integer_problem(execute_algo, mo_knapsack, caplog):
     """Test the warning message for integer problems with default operators.
 
     Here we only check the ``_run`` method, not the results. Only one iteration is used
@@ -635,7 +609,7 @@ def test_log_integer_problem(opt_factory, mo_knapsack, caplog):
     when the database is exported to a dataset.
 
     Args:
-        opt_factory: Fixture returning an optimizer factory.
+        execute_algo: Fixture to execute a problem with an algorithm.
         mo_knapsack: Fixture returning the problem to be optimized.
         caplog: Fixture to access and control log capturing.
     """
@@ -646,11 +620,8 @@ def test_log_integer_problem(opt_factory, mo_knapsack, caplog):
         "crossover": SimulatedBinaryCrossover(repair=RoundingRepair()),
         "mutation": PolynomialMutation(prob=1.0, eta=3.0, repair=RoundingRepair()),
     }
-    algo_name = "PYMOO_NSGA2"
-    lib = opt_factory.create(algo_name)
     settings_dict = dict(max_iter=1, **operators, **integer_settings)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**settings_dict)
-    lib.execute(mo_knapsack, settings=settings_obj)
+    execute_algo(mo_knapsack, "PYMOO_NSGA2", **settings_dict)
     assert (
         "gemseo_pymoo.algos.opt.pymoo",
         logging.WARNING,

@@ -25,7 +25,6 @@ from __future__ import annotations
 from contextlib import nullcontext as does_not_raise
 
 import pytest
-from gemseo.optimization.factory import OptimizationLibraryFactory
 from numpy import arange
 from numpy import array
 from numpy import ones
@@ -167,40 +166,34 @@ def test_problem_creator(args, expectation):
         create_random_knapsack_problem(*args)
 
 
-def test_optimization(knapsack_max_items):
+def test_optimization(knapsack_max_items, execute_algo):
     """Test the knapsack problem with the ``capacity_items`` constraint.
 
     Args:
         knapsack_max_items: Fixture returning a Knapsack `OptimizationProblem`
             constrained by the number of items.
+        execute_algo: Fixture to execute a problem with an algorithm.
     """
     x_opt, f_opt = knapsack_max_items.solution
 
     options = dict(max_iter=800, max_gen=20, **integer_operators, **integer_options)
-    algo_name = "PYMOO_NSGA2"
-    factory = OptimizationLibraryFactory()
-    lib = factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**options)
-    res = lib.execute(knapsack_max_items, settings=settings_obj)
+    res = execute_algo(knapsack_max_items, "PYMOO_NSGA2", **options)
 
     assert_array_equal(x_opt, res.x_opt)
     assert_array_equal(f_opt, res.f_opt)
 
 
-def test_mo_maximize(mo_knapsack):
+def test_mo_maximize(mo_knapsack, execute_algo):
     """Test the ``maximize objective`` option.
 
     Args:
         mo_knapsack: Fixture returning a MultiObjectiveKnapsack `OptimizationProblem`.
+        execute_algo: Fixture to execute a problem with an algorithm.
     """
     mo_knapsack.minimize_objective = False
 
     options = dict(max_iter=500, max_gen=20, **integer_operators, **integer_options)
-    algo_name = "PYMOO_NSGA2"
-    factory = OptimizationLibraryFactory()
-    lib = factory.create(algo_name)
-    settings_obj = lib.ALGORITHM_INFOS[algo_name].settings_class(**options)
-    res = lib.execute(mo_knapsack, settings=settings_obj)
+    res = execute_algo(mo_knapsack, "PYMOO_NSGA2", **options)
 
     # Known solution (one of the anchor points).
     anchor_x = zeros(10)
