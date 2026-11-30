@@ -103,26 +103,6 @@ def pow2_unconstrained() -> OptimizationProblem:
 
 
 @pytest.fixture
-def pow2_ineq_int() -> OptimizationProblem:
-    """Create a Power2 problem with integer variables and only inequality constraints.
-
-    Returns:
-        A `Power2` instance.
-    """
-    power2 = Power2()
-    power2.constraints = list(power2.constraints.get_inequality_constraints())
-    {n: v.type for n, v in power2.design_space.variables.items()}["x"] = array(
-        ["integer"] * 3
-    )
-
-    x_opt = array([1, 1, 0])
-    f_opt = Power2().pow2(x_opt)
-    power2.solution = (x_opt, f_opt)
-
-    return power2
-
-
-@pytest.fixture
 def mo_knapsack() -> MultiObjectiveKnapsack:
     """Create a `MultiObjectiveKnapsack` optimization problem.
 
