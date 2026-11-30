@@ -28,6 +28,27 @@ All notable changes of this project will be documented here.
 
 ## Unreleased
 
+### Changed
+
+- GEMSEO 7 is now required.
+- The optimization settings classes are renamed:
+    - ``GASettings`` is now ``PYMOO_GA_Settings``,
+    - ``NSGA2Settings`` is now ``PYMOO_NSGA2_Settings``,
+    - ``NSGA3Settings`` is now ``PYMOO_NSGA3_Settings``,
+    - ``RNSGA3Settings`` is now ``PYMOO_RNSGA3_Settings``,
+    - ``UNSGA3Settings`` is now ``PYMOO_UNSGA3_Settings``.
+- The post-processing settings classes are renamed:
+    - ``CompromisePostSettings`` is now ``Compromise_Settings``,
+    - ``HighTradeOffPostSettings`` is now ``HighTradeOff_Settings``,
+    - ``PetalPostSettings`` is now ``Petal_Settings``,
+    - ``RadarPostSettings`` is now ``Radar_Settings``,
+    - ``ScatterParetoPostSettings`` is now ``ScatterPareto_Settings``.
+- The ``PymooAlgorithmDescription.Settings`` attribute is replaced by ``PymooAlgorithmDescription.settings_class``.
+
+### Removed
+
+- Support for Python 3.10.
+
 ### Fixed
 
 - The Pymoo library now correctly overloads the ``BaseOptimizationLibrary._get_result()`` method, which allows it to
