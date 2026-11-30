@@ -1,0 +1,21 @@
+# serializer version: 1
+# name: test_execution_exceptions[problem0-settings0-ValueError]
+  'The algorithm PYMOO_GA is not adapted to the problem because it does not handle multiple objectives.'
+# ---
+# name: test_execution_exceptions[problem1-settings1-ValueError]
+  '''
+  PolynomialMutation cannot handle equal lower and upper bounds.
+  Consider setting those design variables as constants of your problem.
+  '''
+# ---
+# name: test_execution_exceptions[problem2-settings2-ValueError]
+  'For a single-objective problem, the partitions array must be of size 1!'
+# ---
+# name: test_execution_exceptions[problem3-settings3-ValidationError]
+  '''
+  1 validation error for PYMOO_NSGA2_Settings
+  mutation
+    Input should be an instance of Mutation [type=is_instance_of, input_value=<tests.algos.opt.test_pym...bject at 0xMEM>, input_type=DummyMutation]
+      For further information visit https://errors.pydantic.dev/X.Y/v/is_instance_of
+  '''
+# ---

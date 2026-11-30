@@ -1,0 +1,27 @@
+# serializer version: 1
+# name: test_exceptions_compromise[settings0-TypeError]
+  'The scalarization function must be an instance of pymoo.core.Decomposition.'
+# ---
+# name: test_exceptions_compromise[settings1-ValueError]
+  'You must provide exactly one weight for each objective function!'
+# ---
+# name: test_exceptions_diagrams[Petal-settings0-TypeError]
+  'The scalarization function must be an instance of pymoo.core.Decomposition.'
+# ---
+# name: test_exceptions_diagrams[Petal-settings1-ValueError]
+  'You must provide exactly one weight for each objective function!'
+# ---
+# name: test_exceptions_diagrams[Radar-settings2-ValueError]
+  'The Radar post-processing is only suitable for optimization problems with at least 3 objective functions!'
+# ---
+# name: test_exceptions_scatter[False-settings1-ValidationError]
+  '''
+  1 validation error for ScatterPareto_Settings
+  points_labels
+    Value error, You must provide either a single label for all points or one label for each one! [type=value_error, input_value=['a', 'b'], input_type=list]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---
+# name: test_exceptions_scatter[True-settings0-ValueError]
+  'This post-processing is only suitable for optimization problems with 2 or 3 objective functions!'
+# ---

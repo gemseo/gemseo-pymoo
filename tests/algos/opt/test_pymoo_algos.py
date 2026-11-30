@@ -26,7 +26,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -36,6 +35,7 @@ from gemseo.problem.multiobjective_optimization.binh_korn import BinhKorn
 from gemseo.problem.optimization.power_2 import Power2
 from gemseo.problem.optimization.rosenbrock import Rosenbrock
 from gemseo.space import DesignSpace
+from gemseo.util.testing.helper import assert_exception
 from numpy import all as np_all
 from numpy import any as np_any
 from numpy import array
@@ -518,14 +518,12 @@ def test_multiprocessing_unconstrained(execute_algo, pow2_unconstrained):
 
 
 @pytest.mark.parametrize(
-    ("problem", "settings", "expectation"),
+    ("problem", "settings", "exception"),
     [
         (
             Viennet(),
             {"algo_name": "PYMOO_GA"},
-            pytest.raises(
-                ValueError, match=re.escape("can not handle multiple objectives.")
-            ),
+            ValueError,
         ),
         (
             Rosenbrock(l_b=0, u_b=0),
@@ -534,12 +532,7 @@ def test_multiprocessing_unconstrained(execute_algo, pow2_unconstrained):
                 "mutation": PolynomialMutation(),
                 "normalize_design_space": False,
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "PolynomialMutation cannot handle equal lower and upper bounds."
-                ),
-            ),
+            ValueError,
         ),
         (
             Rosenbrock(),
@@ -548,31 +541,26 @@ def test_multiprocessing_unconstrained(execute_algo, pow2_unconstrained):
                 "ref_dirs_name": "layer-energy",
                 "partitions": array([1, 5]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "For a single-objective problem, "
-                    "the partitions array must be of size 1"
-                ),
-            ),
+            ValueError,
         ),
         (
             Viennet(),
             {"algo_name": "PYMOO_NSGA2", "mutation": DummyMutation()},
-            pytest.raises(ValidationError),
+            ValidationError,
         ),
     ],
 )
-def test_execution_exceptions(execute_algo, problem, settings, expectation):
+def test_execution_exceptions(execute_algo, problem, settings, exception, snapshot):
     """Test different exceptions raised during the optimization execution.
 
     Args:
         execute_algo: Fixture to execute a problem with an algorithm.
         problem: The problem to be optimized.
         settings: The settings for the optimization execution.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
+    with assert_exception(exception, snapshot):
         execute_algo(problem, **settings)
 
 

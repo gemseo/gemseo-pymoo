@@ -22,7 +22,6 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -30,6 +29,7 @@ import pytest
 from gemseo.optimization.factory import OptimizationLibraryFactory
 from gemseo.post.factory import PostFactory
 from gemseo.problem.optimization.power_2 import Power2
+from gemseo.util.testing.helper import assert_exception
 from numpy import array
 from pydantic import ValidationError
 from pymoo.decomposition.aasf import AASF
@@ -192,7 +192,7 @@ def test_post(
 
 
 @pytest.mark.parametrize(
-    ("single_objective", "settings", "expectation"),
+    ("single_objective", "settings", "exception"),
     [
         (
             True,
@@ -200,7 +200,7 @@ def test_post(
                 "points": array([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]),
                 "points_labels": ["a", "b", "c"],
             },
-            pytest.raises(ValueError),
+            ValueError,
         ),
         (
             False,
@@ -208,12 +208,12 @@ def test_post(
                 "points": array([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]),
                 "points_labels": ["a", "b"],
             },
-            pytest.raises(ValidationError),
+            ValidationError,
         ),
     ],
 )
 def test_exceptions_scatter(
-    problem_1obj, problem_2obj, single_objective, settings, expectation
+    problem_1obj, problem_2obj, single_objective, settings, exception, snapshot
 ):
     """Test different exceptions raised during the Scatter post-processing execution.
 
@@ -224,63 +224,56 @@ def test_exceptions_scatter(
             optimization problem to be post-processed.
         single_objective: Whether to use the single-objective optimization problem.
         settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
     problem = problem_1obj if single_objective else problem_2obj
 
     post = ScatterPareto(problem)
-    with expectation:
+    with assert_exception(exception, snapshot):
         settings_obj = ScatterPareto.settings_class(save=False, **settings)
         post.execute(settings=settings_obj)
 
 
 @pytest.mark.parametrize(
-    ("settings", "expectation"),
+    ("settings", "exception"),
     [
         (
             {
                 "decomposition": "unknown",
                 "weights": array([1.0]),
             },
-            pytest.raises(
-                TypeError,
-                match=re.escape(
-                    "The scalarization function must be an instance of "
-                    "pymoo.core.Decomposition."
-                ),
-            ),
+            TypeError,
         ),
         (
             {
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "You must provide exactly one weight for each objective function"
-                ),
-            ),
+            ValueError,
         ),
     ],
 )
-def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation):
+def test_exceptions_compromise(
+    post_factory, problem_1obj, settings, exception, snapshot
+):
     """Test different exceptions raised during the Compromise post-processing execution.
 
     Args:
         post_factory: Fixture returning a post-processing factory.
         problem_1obj: Fixture returning the optimization problem to be post-processed.
         settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
+    with assert_exception(exception, snapshot):
         settings_class = post_factory.get_class("Compromise").settings_class
         settings_obj = settings_class(save=False, **settings)
         post_factory.execute(problem_1obj, settings_obj)
 
 
 @pytest.mark.parametrize(
-    ("diagram", "settings", "expectation"),
+    ("diagram", "settings", "exception"),
     [
         (
             "Petal",
@@ -288,13 +281,7 @@ def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation
                 "decomposition": "unknown",
                 "weights": [1.0, 2.0],
             },  # error unknown is not instance of Decomposition
-            pytest.raises(
-                TypeError,
-                match=re.escape(
-                    "The scalarization function must be an instance of "
-                    "pymoo.core.Decomposition."
-                ),
-            ),
+            TypeError,
         ),
         (
             "Petal",
@@ -302,10 +289,7 @@ def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0, 3.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape("provide exactly one weight for each objective"),
-            ),
+            ValueError,
         ),
         (
             "Radar",
@@ -313,18 +297,12 @@ def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "The Radar post-processing is only suitable for optimization "
-                    "problems with at least 3 objective functions!"
-                ),
-            ),
+            ValueError,
         ),
     ],
 )
 def test_exceptions_diagrams(
-    post_factory, problem_2obj, diagram, settings, expectation
+    post_factory, problem_2obj, diagram, settings, exception, snapshot
 ):
     """Test different exceptions raised during the Diagrams post-processing execution.
 
@@ -333,9 +311,10 @@ def test_exceptions_diagrams(
         problem_2obj: Fixture returning the optimization problem to be post-processed.
         diagram: The type of diagram to be created.
         settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
+    with assert_exception(exception, snapshot):
         settings_class = post_factory.get_class(diagram).settings_class
         settings_obj = settings_class(save=False, **settings)
         post_factory.execute(problem_2obj, settings_obj)
