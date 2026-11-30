@@ -29,12 +29,12 @@ import logging
 from typing import TYPE_CHECKING
 
 import pytest
+from gemseo.enum import VariableType
 from gemseo.optimization.factory import OptimizationLibraryFactory
 from gemseo.optimization.multiobjective_result import MultiObjectiveOptimizationResult
 from gemseo.problem.multiobjective_optimization.binh_korn import BinhKorn
 from gemseo.problem.optimization.power_2 import Power2
 from gemseo.problem.optimization.rosenbrock import Rosenbrock
-from gemseo.space import DesignSpace
 from gemseo.util.testing.helper import assert_exception
 from numpy import all as np_all
 from numpy import any as np_any
@@ -314,7 +314,7 @@ def test_so_integer(execute_algo, settings, problem_class, args, kwargs, x_opt, 
         size=size,
         lower_bound=lower_bound,
         upper_bound=upper_bound,
-        type_=DesignSpace.DesignVariableType.INTEGER,
+        type_=VariableType.INTEGER,
     )
 
     # Only inequality constraints are considered.

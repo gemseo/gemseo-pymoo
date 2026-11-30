@@ -60,6 +60,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from gemseo.core.function.array_function import ArrayFunction
+from gemseo.enum import VariableType
 from gemseo.optimization import OptimizationProblem
 from gemseo.space import DesignSpace
 from numpy import atleast_1d
@@ -204,7 +205,7 @@ class Knapsack(OptimizationProblem):
             size=n_items,
             lower_bound=0,
             upper_bound=items_ub,
-            type_=DesignSpace.DesignVariableType.INTEGER,
+            type_=VariableType.INTEGER,
         )
 
         if initial_guess is None or len(initial_guess) == n_items:
