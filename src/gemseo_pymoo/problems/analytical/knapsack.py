@@ -29,17 +29,17 @@ In its simplest form, it states that:
     so that the total weight is less than or equal to a given weight capacity
     and the total value is as large as possible.*
 
-.. math::
-
-   \begin{aligned}
-   \text{maximize the total knapsack value } & \sum_{i=1}^{n} value_i * x_i \\
-   \text{with respect to the design variables }&x_i \\
-   \text{subject to the general constraints }
-   & \sum_{i=1}^{n} weight_i * x_i \leq capacity_weight\\
-   & \sum_{i=1}^{n} x_i \leq capacity_items\\
-   \text{subject to the search domain }
-   & x_i \in \mathbb{N}
-   \end{aligned}
+$$
+\begin{aligned}
+\text{maximize the total knapsack value } & \sum_{i=1}^{n} value_i * x_i \\
+\text{with respect to the design variables }&x_i \\
+\text{subject to the general constraints }
+& \sum_{i=1}^{n} weight_i * x_i \leq capacity_weight\\
+& \sum_{i=1}^{n} x_i \leq capacity_items\\
+\text{subject to the search domain }
+& x_i \in \mathbb{N}
+\end{aligned}
+$$
 
 Multiple variations of the Knapsack problem can be achieved
 depending on the inputs provided.
@@ -47,11 +47,11 @@ depending on the inputs provided.
 Moreover, a multi-objective version of this problem is also available,
 in which the following new objective function is added to previous formulation:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the number of items carried } & \sum_{i=1}^{n} x_i \\
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the number of items carried } & \sum_{i=1}^{n} x_i \\
+\end{aligned}
+$$
 """
 
 from __future__ import annotations
@@ -83,8 +83,8 @@ class Knapsack(OptimizationProblem):
 
     - 0/1 or Binary Knapsack problem:
 
-        Given a set of :math:`n` items, each with a weight :math:`w_i` and
-        a value :math:`v_i`, and a knapsack with a maximum weight capacity :math:`W`.
+        Given a set of $n$ items, each with a weight $w_i$ and
+        a value $v_i$, and a knapsack with a maximum weight capacity $W$.
         Choose which items to pack in order to maximize the total knapsack value
         while respecting its weight capacity.
 

@@ -22,18 +22,18 @@ r"""**Viennet multi-objective problem**.
 
 This module implements the Viennet multi-objective unconstrained problem:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the objective function }
-   & f_1(x, y) = (x^2 + y^2) / 2 + sin(x^2 + y^2) \\
-   & f_2(x, y) = (3x - 2y + 4)^2 / 8 + (x - y + 1)^2 / 27 + 15 \\
-   & f_3(x, y) = 1 / (x^2 + y^2 + 1) - 1.1 e^{-(x^2 + y^2)} \\
-   \text{with respect to the design variables }&x,\,y \\
-   \text{subject to the bound constraints }
-   & -3.0 \leq x \leq 3.0\\
-   & -3.0 \leq y \leq 3.0
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the objective function }
+& f_1(x, y) = (x^2 + y^2) / 2 + sin(x^2 + y^2) \\
+& f_2(x, y) = (3x - 2y + 4)^2 / 8 + (x - y + 1)^2 / 27 + 15 \\
+& f_3(x, y) = 1 / (x^2 + y^2 + 1) - 1.1 e^{-(x^2 + y^2)} \\
+\text{with respect to the design variables }&x,\,y \\
+\text{subject to the bound constraints }
+& -3.0 \leq x \leq 3.0\\
+& -3.0 \leq y \leq 3.0
+\end{aligned}
+$$
 """
 
 from __future__ import annotations

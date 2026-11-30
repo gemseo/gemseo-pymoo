@@ -22,20 +22,20 @@ r"""**Chankong and Haimes multi-objective problem**.
 
 This module implements the Chankong and Haimes multi-objective problem:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the objective function }
-   & f_1(x, y) = 2 + (x - 2)^2 + (y - 1)^2 \\
-   & f_2(x, y) = 9x - (y - 1)^2 \\
-   \text{with respect to the design variables }&x,\,y \\
-   \text{subject to the general constraints }
-   & g_1(x, y) = x^2 + y^2 \leq 225.0\\
-   & g_2(x, y) = x - 3y + 10 \leq 0.0\\
-   \text{subject to the bound constraints }
-   & -20.0 \leq x \leq 20.\\
-   & -20.0 \leq y \leq 20.
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the objective function }
+& f_1(x, y) = 2 + (x - 2)^2 + (y - 1)^2 \\
+& f_2(x, y) = 9x - (y - 1)^2 \\
+\text{with respect to the design variables }&x,\,y \\
+\text{subject to the general constraints }
+& g_1(x, y) = x^2 + y^2 \leq 225.0\\
+& g_2(x, y) = x - 3y + 10 \leq 0.0\\
+\text{subject to the bound constraints }
+& -20.0 \leq x \leq 20.\\
+& -20.0 \leq y \leq 20.
+\end{aligned}
+$$
 
 Chankong, V., & Haimes, Y. Y. (2008).
 Multiobjective decision making: theory and methodology.
