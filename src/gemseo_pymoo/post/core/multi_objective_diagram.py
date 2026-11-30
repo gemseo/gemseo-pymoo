@@ -31,6 +31,7 @@ from gemseo.optimization.pareto.pareto_front import ParetoFront
 from gemseo.post.core.base_post import BasePost
 from matplotlib.gridspec import GridSpec
 from numpy import atleast_2d
+from numpy import full
 from prettytable import PrettyTable
 from pymoo.core.plot import Plot  # noqa: TC002
 from pymoo.visualization.radar import Radar
@@ -66,9 +67,13 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
         n_obj = self.optimization_problem.objective.dim
         obj_name = self.optimization_problem.objective.name
 
-        settings.weights = atleast_2d(settings.weights).astype(float)
+        weights = (
+            full((1, n_obj), 1.0 / n_obj)
+            if settings.weights is None
+            else atleast_2d(settings.weights).astype(float)
+        )
         # Check weight's dimension.
-        if settings.weights.shape[1] != n_obj:
+        if weights.shape[1] != n_obj:
             msg = "You must provide exactly one weight for each objective function!"
             raise ValueError(msg)
 
@@ -86,7 +91,7 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
         # Prepare points to plot.
         points, title = [], []
 
-        points, title = _apply_decomposition(points, title, pareto, settings)
+        points, title = _apply_decomposition(points, title, pareto, settings, weights)
 
         # Split in different rows depending on the number of points.
         n_plots = len(points)

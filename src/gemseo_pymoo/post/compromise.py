@@ -26,6 +26,7 @@ from typing import ClassVar
 
 from gemseo.optimization.pareto.pareto_front import ParetoFront
 from numpy import atleast_2d
+from numpy import full
 
 from gemseo_pymoo.post.compromise_settings import Compromise_Settings
 from gemseo_pymoo.post.core.decomposition_application import _apply_decomposition
@@ -61,13 +62,14 @@ class Compromise(ScatterPareto):
         # Objectives.
         n_obj = self.optimization_problem.objective.dim
 
-        # Default weights.
-        if settings.weights is None:
-            settings.weights = [1.0 / n_obj] * n_obj
-
-        settings.weights = atleast_2d(settings.weights).astype(float)
+        # Default weights (local variable: the settings must not be mutated).
+        weights = (
+            full((1, n_obj), 1.0 / n_obj)
+            if settings.weights is None
+            else atleast_2d(settings.weights).astype(float)
+        )
         # Check weight's dimension.
-        if settings.weights.shape[1] != n_obj:
+        if weights.shape[1] != n_obj:
             msg = "You must provide exactly one weight for each objective function!"
             raise ValueError(msg)
 
@@ -79,7 +81,7 @@ class Compromise(ScatterPareto):
 
         # apply decomposition
         points, points_labels = _apply_decomposition(
-            points, points_labels, pareto, settings
+            points, points_labels, pareto, settings, weights
         )
 
         # Extra figure settings.

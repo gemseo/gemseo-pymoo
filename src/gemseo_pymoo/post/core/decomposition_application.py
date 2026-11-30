@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from numpy import ndarray
 from numpy import vstack
 
 if TYPE_CHECKING:
@@ -32,10 +33,11 @@ def _apply_decomposition(
     names: list,
     pareto: type[ParetoFront],
     settings: type[BasePymooPostSettings],
+    weights: ndarray,
 ):
     settings_ = settings.model_dump()
     settings_.pop("weights")
-    for weight in settings.weights:
+    for weight in weights:
         # Apply decomposition.
         d_res = settings.decomposition.do(
             pareto.f_optima,

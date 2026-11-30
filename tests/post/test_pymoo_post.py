@@ -173,14 +173,10 @@ def test_post(
         )
 
     # Check "weights = None" option.
-    # For PerpendicularDistance, provide default weights as numpy array
-    # since Compromise._plot() cannot mutate immutable settings in GEMSEO 7
     if diagram_name == "Compromise" and isinstance(
         decomposition, PerpendicularDistance
     ):
-        settings_dict.pop("weights", None)
-        # Use default equal weights for 3 objectives
-        settings_dict["weights"] = array([[1 / 3, 1 / 3, 1 / 3]])
+        settings_dict.pop("weights")
 
     settings_class = post_factory.get_class(diagram_name).settings_class
     settings = settings_class(**settings_dict)
