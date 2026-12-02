@@ -28,6 +28,8 @@ from typing import TYPE_CHECKING
 import pytest
 from gemseo.optimization.factory import OptimizationLibraryFactory
 from gemseo.post.factory import PostFactory
+from gemseo.problem.multiobjective_optimization.chankong_haimes import ChankongHaimes
+from gemseo.problem.multiobjective_optimization.viennet import Viennet
 from gemseo.problem.optimization.power_2 import Power2
 from gemseo.util.testing.helper import assert_exception
 from numpy import array
@@ -40,8 +42,6 @@ from pymoo.decomposition.tchebicheff import Tchebicheff
 from pymoo.decomposition.weighted_sum import WeightedSum
 
 from gemseo_pymoo.post.scatter_pareto import ScatterPareto
-from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
-from gemseo_pymoo.problems.analytical.viennet import Viennet
 
 if TYPE_CHECKING:
     from gemseo.optimization import OptimizationProblem

@@ -33,6 +33,9 @@ from gemseo.enum import VariableType
 from gemseo.optimization.factory import OptimizationLibraryFactory
 from gemseo.optimization.multiobjective_result import MultiObjectiveOptimizationResult
 from gemseo.problem.multiobjective_optimization.binh_korn import BinhKorn
+from gemseo.problem.multiobjective_optimization.chankong_haimes import ChankongHaimes
+from gemseo.problem.multiobjective_optimization.knapsack import MultiObjectiveKnapsack
+from gemseo.problem.multiobjective_optimization.viennet import Viennet
 from gemseo.problem.optimization.power_2 import Power2
 from gemseo.problem.optimization.rosenbrock import Rosenbrock
 from gemseo.util.testing.helper import assert_exception
@@ -48,9 +51,6 @@ from pymoo.operators.repair.rounding import RoundingRepair
 from pymoo.operators.sampling.rnd import IntegerRandomSampling
 
 from gemseo_pymoo.algos.opt._settings.nsga2_settings import PYMOO_NSGA2_Settings
-from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
-from gemseo_pymoo.problems.analytical.knapsack import MultiObjectiveKnapsack
-from gemseo_pymoo.problems.analytical.viennet import Viennet
 
 if TYPE_CHECKING:
     from gemseo.optimization import OptimizationProblem
@@ -102,9 +102,11 @@ def pow2_unconstrained() -> OptimizationProblem:
     return power2
 
 
-@pytest.fixture
-def mo_knapsack() -> MultiObjectiveKnapsack:
+def _create_mo_knapsack(capacity_items: int) -> MultiObjectiveKnapsack:
     """Create a `MultiObjectiveKnapsack` optimization problem.
+
+    Args:
+        capacity_items: The capacity of the knapsack in number of items.
 
     Returns:
         A MultiObjectiveKnapsack instance.
@@ -113,8 +115,18 @@ def mo_knapsack() -> MultiObjectiveKnapsack:
         array([55.0, 10.0, 47.0, 5.0, 4.0, 50.0, 8.0, 61.0, 85.0, 87.0]),
         array([95.0, 4.0, 60.0, 32.0, 23.0, 72.0, 80.0, 62.0, 65.0, 46.0]),
         capacity_weight=269.0,
-        capacity_items=10,
+        capacity_items=capacity_items,
     )
+
+
+@pytest.fixture
+def mo_knapsack() -> MultiObjectiveKnapsack:
+    """Create a `MultiObjectiveKnapsack` optimization problem.
+
+    Returns:
+        A MultiObjectiveKnapsack instance.
+    """
+    return _create_mo_knapsack(10)
 
 
 @pytest.fixture
@@ -564,24 +576,17 @@ def test_execution_exceptions(execute_algo, problem, settings, exception, snapsh
         execute_algo(problem, **settings)
 
 
-def test_hypervolume_check_particularities(execute_algo, mo_knapsack, caplog):
+def test_hypervolume_check_particularities(execute_algo, caplog):
     """Test the hypervolume stop criterion with an unfeasible problem.
 
     Args:
         execute_algo: Fixture to execute a problem with an algorithm.
-        mo_knapsack: Fixture returning the problem to be optimized.
         caplog: Fixture to access and control log capturing.
     """
     caplog.set_level(logging.DEBUG, "gemseo_pymoo")
-
-    # logger = logging.getLogger(__name__)
-    # logger.setLevel(logging.DEBUG)
-
-    # Set the knapsack problem to be unfeasible.
-    mo_knapsack.capacity_items = -1
-
     settings = dict(max_gen=6, pop_size=2, **integer_operators, **integer_settings)
-    execute_algo(mo_knapsack, "PYMOO_NSGA2", **settings)
+    # A knapsack with a negative capacity in number of items is unfeasible.
+    execute_algo(_create_mo_knapsack(-1), "PYMOO_NSGA2", **settings)
 
     assert "Current hypervolume set to 0!" in caplog.text
     assert "Hypervolume stopping criterion is ignored!" in caplog.text

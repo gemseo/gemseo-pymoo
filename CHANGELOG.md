@@ -48,6 +48,9 @@ All notable changes of this project will be documented here.
 ### Removed
 
 - Support for Python 3.10.
+- The package ``gemseo_pymoo.problems`` is removed;
+  its problems ``ChankongHaimes``, ``Knapsack``, ``MultiObjectiveKnapsack`` and ``Viennet`` come with GEMSEO
+  in the packages ``gemseo.problem.optimization`` and ``gemseo.problem.multiobjective_optimization``.
 
 ### Fixed
 
