@@ -22,20 +22,40 @@ from typing import TYPE_CHECKING
 from numpy import vstack
 
 if TYPE_CHECKING:
-    from gemseo.algos.pareto.pareto_front import ParetoFront
+    from collections.abc import MutableSequence
 
-    from gemseo_pymoo.post.base_pymoo_post_settings import BasePymooPostSettings
+    from gemseo.optimization.pareto.pareto_front import ParetoFront
+    from numpy import ndarray
+
+    from gemseo_pymoo.post.base_weighted_pymoo_post_algorithms_settings import (
+        WeightedPostSettings,
+    )
 
 
 def _apply_decomposition(
-    points: list,
-    names: list,
-    pareto: type[ParetoFront],
-    settings: type[BasePymooPostSettings],
-):
+    points: MutableSequence[ndarray],
+    names: MutableSequence[str],
+    pareto: ParetoFront,
+    settings: WeightedPostSettings,
+    weights: ndarray,
+) -> tuple[ndarray, MutableSequence[str]]:
+    """Find the best Pareto point for each weight vector of a decomposition.
+
+    Args:
+        points: The points to plot,
+            to which the best Pareto points are appended.
+        names: The labels of the points,
+            to which the labels of the best Pareto points are appended.
+        pareto: The Pareto front.
+        settings: The settings of the post-processing.
+        weights: The weight vectors, one row per decomposition.
+
+    Returns:
+        The points to plot, stacked in a 2D array, and their labels.
+    """
     settings_ = settings.model_dump()
     settings_.pop("weights")
-    for weight in settings.weights:
+    for weight in weights:
         # Apply decomposition.
         d_res = settings.decomposition.do(
             pareto.f_optima,

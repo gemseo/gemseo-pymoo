@@ -29,17 +29,17 @@ In its simplest form, it states that:
     so that the total weight is less than or equal to a given weight capacity
     and the total value is as large as possible.*
 
-.. math::
-
-   \begin{aligned}
-   \text{maximize the total knapsack value } & \sum_{i=1}^{n} value_i * x_i \\
-   \text{with respect to the design variables }&x_i \\
-   \text{subject to the general constraints }
-   & \sum_{i=1}^{n} weight_i * x_i \leq capacity_weight\\
-   & \sum_{i=1}^{n} x_i \leq capacity_items\\
-   \text{subject to the search domain }
-   & x_i \in \mathbb{N}
-   \end{aligned}
+$$
+\begin{aligned}
+\text{maximize the total knapsack value } & \sum_{i=1}^{n} value_i * x_i \\
+\text{with respect to the design variables }&x_i \\
+\text{subject to the general constraints }
+& \sum_{i=1}^{n} weight_i * x_i \leq capacity_weight\\
+& \sum_{i=1}^{n} x_i \leq capacity_items\\
+\text{subject to the search domain }
+& x_i \in \mathbb{N}
+\end{aligned}
+$$
 
 Multiple variations of the Knapsack problem can be achieved
 depending on the inputs provided.
@@ -47,11 +47,11 @@ depending on the inputs provided.
 Moreover, a multi-objective version of this problem is also available,
 in which the following new objective function is added to previous formulation:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the number of items carried } & \sum_{i=1}^{n} x_i \\
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the number of items carried } & \sum_{i=1}^{n} x_i \\
+\end{aligned}
+$$
 """
 
 from __future__ import annotations
@@ -59,9 +59,10 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from gemseo.algos.design_space import DesignSpace
-from gemseo.algos.optimization_problem import OptimizationProblem
-from gemseo.core.mdo_functions.mdo_function import MDOFunction
+from gemseo.core.function.array_function import ArrayFunction
+from gemseo.enum import VariableType
+from gemseo.optimization import OptimizationProblem
+from gemseo.space import DesignSpace
 from numpy import atleast_1d
 from numpy import inf
 from numpy import ones
@@ -72,38 +73,39 @@ from numpy.random import default_rng
 if TYPE_CHECKING:
     from numpy import ndarray
 
-LOGGER = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class Knapsack(OptimizationProblem):
     """Generic knapsack optimization problem.
 
-    Different `variations <https://en.wikipedia.org/wiki/List_of_knapsack_problems>`_
+    Different [variations](https://en.wikipedia.org/wiki/List_of_knapsack_problems)
     can be achieved:
 
     - 0/1 or Binary Knapsack problem:
 
-        Given a set of :math:`n` items, each with a weight :math:`w_i` and
-        a value :math:`v_i`, and a knapsack with a maximum weight capacity :math:`W`.
+        Given a set of $n$ items, each with a weight $w_i$ and a value $v_i$,
+        and a knapsack with a maximum weight capacity $W$.
         Choose which items to pack in order to maximize the total knapsack value
         while respecting its weight capacity.
 
     - Unbounded Knapsack problem:
 
         With respect to the Binary variant, it removes the restriction that there is
-        only one of each item. This can be achieved by setting the attribute
-        :attr:`.binary` to False, which will remove the upper bound of the
-        design variables.
+        only one of each item.
+        This can be achieved by setting the argument `binary` to False,
+        which will remove the upper bound of the design variables.
 
     - Bounded Knapsack problem:
 
         With respect to the Binary variant, it specifies an upper bound for each item.
-        This can be achieved by providing an array :attr:`.items_ub` with the upper
-        bound relative to each item.
+        This can be achieved by providing an array `items_ub`
+        with the upper bound relative to each item.
 
     Moreover, an additional constraint regarding the total number of items can be added.
-    This is achieved through the attribute :attr:`.capacity_items` and will limit
-    the number of items that fit into the knapsack.
+    This is achieved through the attribute
+    [capacity_items][gemseo_pymoo.problems.analytical.knapsack.Knapsack.capacity_items]
+    and will limit the number of items that fit into the knapsack.
     """
 
     values: ndarray
@@ -130,11 +132,13 @@ class Knapsack(OptimizationProblem):
     ) -> None:
         """The constructor.
 
-        Initialize the Knapsack :class:`~gemseo.algos.opt_problem.OptimizationProblem`
-        by defining the :class:`~gemseo.algos.design_space.DesignSpace` and the
-        objective and constraint functions.
+        Initialize the Knapsack
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective and constraint functions.
 
-        The number of items in the problem is deduced from the :attr:`.values` array.
+        The number of items in the problem is deduced from the
+        [values][gemseo_pymoo.problems.analytical.knapsack.Knapsack.values] array.
 
         Args:
             values: The items' values.
@@ -179,7 +183,7 @@ class Knapsack(OptimizationProblem):
                 )
                 raise ValueError(msg)
             else:
-                LOGGER.warning(
+                logger.warning(
                     "binary option is ignored because "
                     "the items upper bounds were provided!"
                 )
@@ -200,7 +204,7 @@ class Knapsack(OptimizationProblem):
             size=n_items,
             lower_bound=0,
             upper_bound=items_ub,
-            type_=DesignSpace.DesignVariableType.INTEGER,
+            type_=VariableType.INTEGER,
         )
 
         if initial_guess is None or len(initial_guess) == n_items:
@@ -211,10 +215,10 @@ class Knapsack(OptimizationProblem):
 
         super().__init__(design_space)
 
-        self.objective = MDOFunction(
+        self.objective = ArrayFunction(
             self.compute_knapsack_value,
             name="knapsack",
-            f_type=MDOFunction.FunctionType.OBJ,
+            f_type=ArrayFunction.FunctionType.OBJ,
             expr="sum(values * x)",
             input_names=["x"],
             dim=1,
@@ -225,30 +229,30 @@ class Knapsack(OptimizationProblem):
 
         # Knapsack weight limit.
         if capacity_weight is not None:
-            ineq_weight = MDOFunction(
+            ineq_weight = ArrayFunction(
                 self._compute_weight_constraint,
                 name="weight_surpass",
-                f_type=MDOFunction.ConstraintType.INEQ,
+                f_type=ArrayFunction.ConstraintType.INEQ,
                 expr="sum(weights * x) - capacity_weight",
                 input_names=["x"],
                 dim=1,
             )
             self.add_constraint(
-                ineq_weight, constraint_type=MDOFunction.ConstraintType.INEQ
+                ineq_weight, constraint_type=ArrayFunction.ConstraintType.INEQ
             )
 
         # Knapsack number of items limit.
         if capacity_items is not None:
-            ineq_items = MDOFunction(
+            ineq_items = ArrayFunction(
                 self._compute_items_constraint,
                 name="items_surpass",
-                f_type=MDOFunction.ConstraintType.INEQ,
+                f_type=ArrayFunction.ConstraintType.INEQ,
                 expr="sum(x) - capacity_items",
                 input_names=["x"],
                 dim=1,
             )
             self.add_constraint(
-                ineq_items, constraint_type=MDOFunction.ConstraintType.INEQ
+                ineq_items, constraint_type=ArrayFunction.ConstraintType.INEQ
             )
 
     def _compute_weight_constraint(self, design_variables: ndarray) -> ndarray:
@@ -316,11 +320,15 @@ class Knapsack(OptimizationProblem):
 class MultiObjectiveKnapsack(Knapsack):
     """Multi-objective Knapsack optimization problem.
 
-    With respect to the single-objective :class:`.Knapsack`, it adds an objective
-    relative to the number of items packed. Therefore, besides maximizing the total
-    knapsack value, one must also minimize the total number of items.
+    With respect to the single-objective
+    [Knapsack][gemseo_pymoo.problems.analytical.knapsack.Knapsack],
+    it adds an objective relative to the number of items packed.
+    Therefore, besides maximizing the total knapsack value,
+    one must also minimize the total number of items.
 
-    All the variations of the :class:`.Knapsack` problem can still be achieved.
+    All the variations of the
+    [Knapsack][gemseo_pymoo.problems.analytical.knapsack.Knapsack] problem
+    can still be achieved.
     """
 
     def __init__(
@@ -336,11 +344,13 @@ class MultiObjectiveKnapsack(Knapsack):
         """The constructor.
 
         Initialize the MultiObjectiveKnapsack
-        :class:`~gemseo.algos.opt_problem.OptimizationProblem` by defining the
-        :class:`~gemseo.algos.design_space.DesignSpace` and the objective and
-        constraint functions.
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the
+        [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective and constraint functions.
 
-        The number of items in the problem is deduced from the :attr:`.values` array.
+        The number of items in the problem is deduced from the
+        [values][gemseo_pymoo.problems.analytical.knapsack.Knapsack.values] array.
 
         Args:
             values: The items' values.
@@ -369,10 +379,10 @@ class MultiObjectiveKnapsack(Knapsack):
         self.minimize_objective = True
 
         # Set objective function.
-        self.objective = MDOFunction(
+        self.objective = ArrayFunction(
             self._compute_objective,
             name="knapsack",
-            f_type=MDOFunction.FunctionType.OBJ,
+            f_type=ArrayFunction.FunctionType.OBJ,
             expr="[-sum(values * x), sum(x)]",
             input_names=["x"],
             dim=2,
@@ -402,10 +412,13 @@ def create_random_knapsack_problem(
     binary: bool = True,
     obj_variant: str = "single",
 ) -> Knapsack | MultiObjectiveKnapsack:
-    """Create a random :class:`.Knapsack` problem.
+    """Create a random knapsack problem.
 
-    One can also create a :class:`.MultiObjectiveKnapsack` problem by providing
-    :attr:`.obj_variant` = 'multi'.
+    By default, a
+    [Knapsack][gemseo_pymoo.problems.analytical.knapsack.Knapsack] is created.
+    One can also create a
+    [MultiObjectiveKnapsack][gemseo_pymoo.problems.analytical.knapsack.MultiObjectiveKnapsack]
+    problem by providing `obj_variant` = 'multi'.
 
     The value and the weight of the items are integers randomly generated
     between 1 and 100.
@@ -418,8 +431,9 @@ def create_random_knapsack_problem(
         obj_variant: Single-objective ('single') or multi-objective ('multi') problem.
 
     Returns:
-        An instance of :class:`.Knapsack` or :class:`.MultiObjectiveKnapsack` depending
-            on the :attr:`.obj_variant` provided.
+        An instance of [Knapsack][gemseo_pymoo.problems.analytical.knapsack.Knapsack] or
+        [MultiObjectiveKnapsack][gemseo_pymoo.problems.analytical.knapsack.MultiObjectiveKnapsack]
+        depending on the `obj_variant` provided.
 
     Raises:
         ValueError: Either if the number of items is not a positive integer or if the

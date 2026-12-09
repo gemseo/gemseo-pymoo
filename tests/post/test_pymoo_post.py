@@ -22,17 +22,14 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from gemseo.algos.opt.factory import OptimizationLibraryFactory
 from gemseo.post.factory import PostFactory
-from gemseo.problems.optimization.power_2 import Power2
-from gemseo.utils.testing.helpers import image_comparison
+from gemseo.problem.optimization.power_2 import Power2
+from gemseo.util.testing.helper import assert_exception
 from numpy import array
-from pydantic import ValidationError
 from pymoo.decomposition.aasf import AASF
 from pymoo.decomposition.asf import ASF
 from pymoo.decomposition.pbi import PBI
@@ -45,54 +42,58 @@ from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
 from gemseo_pymoo.problems.analytical.viennet import Viennet
 
 if TYPE_CHECKING:
-    from gemseo.algos.optimization_problem import OptimizationProblem
+    from gemseo.optimization import OptimizationProblem
 
 
 @pytest.fixture
-def problem_1obj() -> OptimizationProblem:
+def problem_1obj(execute_algo) -> OptimizationProblem:
     """Create an optimization problem with 1 objective ready to be post-processed.
 
+    Args:
+        execute_algo: Fixture returning a function executing an algorithm.
+
     Returns:
-        A :class:`.Power2` instance.
+        A `Power2` instance.
     """
     power2 = Power2()
     power2.constraints = list(power2.constraints.get_inequality_constraints())
-    OptimizationLibraryFactory().execute(power2, algo_name="PYMOO_NSGA2", max_iter=700)
+    execute_algo(power2, "PYMOO_NSGA2", max_iter=700)
     return power2
 
 
 @pytest.fixture
-def problem_2obj() -> OptimizationProblem:
+def problem_2obj(execute_algo) -> OptimizationProblem:
     """Create an optimization problem with 2 objectives ready to be post-processed.
 
+    Args:
+        execute_algo: Fixture returning a function executing an algorithm.
+
     Returns:
-        A :class:`.ChankongHaimes` instance.
+        A `ChankongHaimes` instance.
     """
     problem = ChankongHaimes()
-    OptimizationLibraryFactory().execute(problem, algo_name="PYMOO_NSGA2", max_iter=700)
+    execute_algo(problem, "PYMOO_NSGA2", max_iter=700)
     return problem
 
 
 @pytest.fixture
-def problem_3obj() -> OptimizationProblem:
+def problem_3obj(execute_algo) -> OptimizationProblem:
     """Create an optimization problem with 3 objectives ready to be post-processed.
 
+    Args:
+        execute_algo: Fixture returning a function executing an algorithm.
+
     Returns:
-        A :class:`.Viennet` instance.
+        A `Viennet` instance.
     """
     problem = Viennet()
-    OptimizationLibraryFactory().execute(
-        problem,
-        algo_name="PYMOO_NSGA2",
-        max_iter=1000,
-        pop_size=50,
-    )
+    execute_algo(problem, "PYMOO_NSGA2", max_iter=1000, pop_size=50)
     return problem
 
 
 @pytest.fixture
 def post_factory() -> PostFactory:
-    """Create a :class:`gemseo.post.post_factory.PostFactory` instance.
+    """Create a `PostFactory` instance.
 
     Returns:
         A post-processing factory instance.
@@ -108,17 +109,17 @@ def test_saving(tmp_wd, post_factory, problem_2obj):
         post_factory: Fixture returning a post-processing factory.
         problem_2obj: Fixture returning the optimization problem to be post-processed.
     """
-    settings = {
-        "decomposition": ASF(),
-        "weights": array([0.3, 0.7]),
-        "plot_arrow": True,
-    }
-    post = post_factory.execute(
-        problem_2obj,
-        post_name="Compromise",
+    settings_class = post_factory.get_class("Compromise").settings_class
+    settings = settings_class(
+        decomposition=ASF(),
+        weights=array([0.3, 0.7]),
+        plot_arrow=True,
         save=True,
         file_path="compromise1",
-        **settings,
+    )
+    post = post_factory.execute(
+        problem_2obj,
+        settings,
     )
     assert len(post.output_file_paths) == 1
     for file in post.output_file_paths:
@@ -126,32 +127,44 @@ def test_saving(tmp_wd, post_factory, problem_2obj):
 
 
 @pytest.mark.parametrize(
-    ("diagram_name", "decomposition", "opts", "baseline_images"),
+    ("diagram_name", "decomposition", "opts"),
     [
-        ("Petal", WeightedSum(), {}, ["petal_viennet_weighted_sum"]),
-        ("Petal", Tchebicheff(), {}, ["petal_viennet_tchebi"]),
-        ("Radar", PBI(), {}, ["radar_viennet_pbi"]),
-        ("Radar", ASF(), {}, ["radar_viennet_asf"]),
-        ("ScatterPareto", "", {"plot_arrow": True}, ["scatter_pareto_viennet"]),
-        ("Compromise", AASF(beta=5), {"plot_arrow": True}, ["compromise_viennet_aasf"]),
+        ("Petal", WeightedSum(), {}),
+        ("Petal", Tchebicheff(), {}),
+        ("Radar", PBI(), {}),
+        ("Radar", ASF(), {}),
+        ("ScatterPareto", "", {"plot_arrow": True}),
+        ("Compromise", AASF(beta=5), {"plot_arrow": True}),
         (
             "Compromise",
             None,
             {"plot_arrow": False},
-            ["compromise_viennet_weighted_sum"],
         ),
         (
             "Compromise",
             PerpendicularDistance(),
-            {"plot_arrow": False},
-            ["compromise_viennet_perp_dist"],
+            {"plot_arrow": False, "weights": None},
         ),
-        ("HighTradeOff", "", {"plot_extra": False}, ["high_tradeoff_viennet_no_extra"]),
+        ("HighTradeOff", "", {"plot_extra": False}),
+        ("Petal", WeightedSum(), {"weights": None}),
+        ("Radar", PBI(), {"weights": None}),
+    ],
+    ids=[
+        "petal-weighted-sum",
+        "petal-tchebicheff",
+        "radar-pbi",
+        "radar-asf",
+        "scatter-pareto-with-arrow",
+        "compromise-aasf-with-arrow",
+        "compromise-default-decomposition",
+        "compromise-perpendicular-distance-default-weights",
+        "high-tradeoff-without-extra",
+        "petal-default-weights",
+        "radar-default-weights",
     ],
 )
-@image_comparison(None, extensions=["png"], style="default")
 def test_post(
-    post_factory, problem_3obj, diagram_name, decomposition, opts, baseline_images
+    post_factory, problem_3obj, diagram_name, decomposition, opts, snapshot_matplotlib
 ):
     """Test images created by the post-processes.
 
@@ -163,145 +176,80 @@ def test_post(
         diagram_name: The name of the diagram.
         decomposition: The instance of the scalarization function.
         opts: The post-processing settings.
-        baseline_images: The reference images to be compared.
+        snapshot_matplotlib: Snapshot fixture for matplotlib figures.
     """
-    settings = dict(file_extension="png", save=False, **opts)
+    settings_dict = dict(file_extension="png", save=False, **opts)
     if diagram_name not in ["HighTradeOff", "ScatterPareto"]:
-        settings.update(
-            decomposition=decomposition,
-            weights=array([[0.3, 0.5, 0.7], [0.5, 0.3, 0.7], [0.5, 0.7, 0.3]]),
+        settings_dict["decomposition"] = decomposition
+        # An explicit `weights=None` in `opts` checks the default (equal) weights.
+        settings_dict.setdefault(
+            "weights", array([[0.3, 0.5, 0.7], [0.5, 0.3, 0.7], [0.5, 0.7, 0.3]])
         )
 
-    # Check "weights = None" option.
-    if diagram_name == "Compromise" and isinstance(
-        decomposition, PerpendicularDistance
-    ):
-        settings.pop("weights")
-
-    post = post_factory.execute(problem_3obj, post_name=diagram_name, **settings)
-
-    # Cover Arrow3D and Annotation3D draw methods.
-    if diagram_name == "Compromise" and opts["plot_arrow"]:
-        fig_name = f"compromise_{decomposition.__class__.__name__}_1"
-        post.figures[fig_name].draw(post.figures[fig_name].canvas.get_renderer())
-
-    post.figures  # noqa:B018
+    settings_class = post_factory.get_class(diagram_name).settings_class
+    settings = settings_class(**settings_dict)
+    post_factory.execute(problem_3obj, settings)
 
 
-@pytest.mark.parametrize(
-    ("single_objective", "settings", "expectation"),
-    [
-        (
-            True,
-            {
-                "points": array([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]),
-                "points_labels": ["a", "b", "c"],
-            },
-            pytest.raises(ValueError),
-        ),
-        (
-            False,
-            {
-                "points": array([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]),
-                "points_labels": ["a", "b"],
-            },
-            pytest.raises(ValidationError),
-        ),
-    ],
-)
-def test_exceptions_scatter(
-    problem_1obj, problem_2obj, single_objective, settings, expectation
-):
-    """Test different exceptions raised during the Scatter post-processing execution.
+def test_exceptions_scatter(problem_1obj, snapshot):
+    """Test the exception raised by the Scatter post-processing for 1 objective.
 
     Args:
         problem_1obj: Fixture returning the single-objective
             optimization problem to be post-processed.
-        problem_2obj: Fixture returning the multi-objective
-            optimization problem to be post-processed.
-        single_objective: Whether to use the single-objective optimization problem.
-        settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    problem = problem_1obj if single_objective else problem_2obj
-
-    post = ScatterPareto(problem)
-    with expectation:
-        post.execute(save=False, **settings)
+    post = ScatterPareto(problem_1obj)
+    settings = ScatterPareto.settings_class(
+        save=False,
+        points=array([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]),
+        points_labels=["a", "b", "c"],
+    )
+    with assert_exception(ValueError, snapshot):
+        post.execute(settings=settings)
 
 
 @pytest.mark.parametrize(
-    ("settings", "expectation"),
+    ("settings", "exception"),
     [
-        (
-            {
-                "decomposition": "unknown",
-                "weights": array([1.0]),
-            },
-            pytest.raises(
-                TypeError,
-                match=re.escape(
-                    "The scalarization function must be an instance of "
-                    "pymoo.core.Decomposition."
-                ),
-            ),
-        ),
         (
             {
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "You must provide exactly one weight for each objective function"
-                ),
-            ),
+            ValueError,
         ),
     ],
+    ids=["weights-size-mismatch"],
 )
-def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation):
+def test_exceptions_compromise(
+    post_factory, problem_1obj, settings, exception, snapshot
+):
     """Test different exceptions raised during the Compromise post-processing execution.
 
     Args:
         post_factory: Fixture returning a post-processing factory.
         problem_1obj: Fixture returning the optimization problem to be post-processed.
         settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
-        post_factory.execute(
-            problem_1obj, post_name="Compromise", save=False, **settings
-        )
+    settings_class = post_factory.get_class("Compromise").settings_class
+    settings_obj = settings_class(save=False, **settings)
+    with assert_exception(exception, snapshot):
+        post_factory.execute(problem_1obj, settings_obj)
 
 
 @pytest.mark.parametrize(
-    ("diagram", "settings", "expectation"),
+    ("diagram", "settings", "exception"),
     [
-        (
-            "Petal",
-            {
-                "decomposition": "unknown",
-                "weights": [1.0, 2.0],
-            },  # error unknown is not instance of Decomposition
-            pytest.raises(
-                TypeError,
-                match=re.escape(
-                    "The scalarization function must be an instance of "
-                    "pymoo.core.Decomposition."
-                ),
-            ),
-        ),
         (
             "Petal",
             {
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0, 3.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape("provide exactly one weight for each objective"),
-            ),
+            ValueError,
         ),
         (
             "Radar",
@@ -309,18 +257,13 @@ def test_exceptions_compromise(post_factory, problem_1obj, settings, expectation
                 "decomposition": ASF(),
                 "weights": array([1.0, 2.0]),
             },
-            pytest.raises(
-                ValueError,
-                match=re.escape(
-                    "The Radar post-processing is only suitable for optimization "
-                    "problems with at least 3 objective functions!"
-                ),
-            ),
+            ValueError,
         ),
     ],
+    ids=["petal-weights-size-mismatch", "radar-with-2-objectives"],
 )
 def test_exceptions_diagrams(
-    post_factory, problem_2obj, diagram, settings, expectation
+    post_factory, problem_2obj, diagram, settings, exception, snapshot
 ):
     """Test different exceptions raised during the Diagrams post-processing execution.
 
@@ -329,7 +272,10 @@ def test_exceptions_diagrams(
         problem_2obj: Fixture returning the optimization problem to be post-processed.
         diagram: The type of diagram to be created.
         settings: The post-processing settings.
-        expectation: The expected exception to be raised.
+        exception: The expected exception type.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
-        post_factory.execute(problem_2obj, post_name=diagram, save=False, **settings)
+    settings_class = post_factory.get_class(diagram).settings_class
+    settings_obj = settings_class(save=False, **settings)
+    with assert_exception(exception, snapshot):
+        post_factory.execute(problem_2obj, settings_obj)

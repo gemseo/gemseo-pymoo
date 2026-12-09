@@ -21,7 +21,6 @@ Changelog titles are:
 
 All notable changes of this project will be documented here.
 
-
   The format is based on
   [Keep a Changelog](https://keepachangelog.com/en/1.0.0)
   and this project adheres to
@@ -29,11 +28,57 @@ All notable changes of this project will be documented here.
 
 ## Unreleased
 
+### Changed
+
+- GEMSEO 7 is now required.
+- The optimization settings classes are renamed and moved to the public package ``gemseo_pymoo.algos.opt.settings``:
+    - ``GASettings`` is now ``PYMOO_GA_Settings``,
+    - ``NSGA2Settings`` is now ``PYMOO_NSGA2_Settings``,
+    - ``NSGA3Settings`` is now ``PYMOO_NSGA3_Settings``,
+    - ``RNSGA3Settings`` is now ``PYMOO_RNSGA3_Settings``,
+    - ``UNSGA3Settings`` is now ``PYMOO_UNSGA3_Settings``.
+- The base optimization settings classes are in the public modules ``gemseo_pymoo.algos.opt.base_pymoo_settings`` and ``gemseo_pymoo.algos.opt.base_scaled_pymoo_algorithms_settings``;
+  ``RefDirsNames`` is defined in the latter.
+- The post-processing settings classes are renamed:
+    - ``CompromisePostSettings`` is now ``Compromise_Settings``,
+    - ``HighTradeOffPostSettings`` is now ``HighTradeOff_Settings``,
+    - ``PetalPostSettings`` is now ``Petal_Settings``,
+    - ``RadarPostSettings`` is now ``Radar_Settings``,
+    - ``ScatterParetoPostSettings`` is now ``ScatterPareto_Settings``.
+- The ``PymooAlgorithmDescription.Settings`` attribute is replaced by ``PymooAlgorithmDescription.settings_class``.
+- The ``Settings`` attribute of the post-processing classes (``Compromise``, ``HighTradeOff``, ``MultiObjectiveDiagram``, ``Petal``, ``Radar``, ``ScatterPareto``)
+  is replaced by ``settings_class``.
+
+### Removed
+
+- The 16 public constants of ``PymooOpt`` are removed:
+    - ``PymooOpt.N_PROCESSES``,
+    - ``PymooOpt.MAX_GEN``,
+    - ``PymooOpt.HV_TOL_REL``,
+    - ``PymooOpt.HV_TOL_ABS``,
+    - ``PymooOpt.STOP_CRIT_N_HV``,
+    - ``PymooOpt.CROSSOVER_OPERATOR``,
+    - ``PymooOpt.MUTATION_OPERATOR``,
+    - ``PymooOpt.SAMPLING_OPERATOR``,
+    - ``PymooOpt.SELECTION_OPERATOR``,
+    - ``PymooOpt.EVOLUTIONARY_OPERATORS``,
+    - ``PymooOpt.PYMOO_GA``,
+    - ``PymooOpt.PYMOO_NSGA2``,
+    - ``PymooOpt.PYMOO_NSGA3``,
+    - ``PymooOpt.PYMOO_UNSGA3``,
+    - ``PymooOpt.PYMOO_RNSGA3``,
+    - ``PymooOpt.LIBRARY_NAME``.
+- The ``gemseo_pymoo.algos.opt.pymoo.EvolutionaryOperatorTypes`` public type is removed (now protected).
+- The ``gemseo_pymoo.post.base_weighted_pymoo_post_algorithms_settings.copy_field_opt`` public function is removed (now protected).
+- Support for Python 3.10.
+
 ### Fixed
 
 - The Pymoo library now correctly overloads the ``BaseOptimizationLibrary._get_result()`` method, which allows it to
   return either an ``OptimizationResult`` or a ``MultiObjectiveOptimizationResult`` depending on the type of problem
   that was solved.
+- ``Petal`` and ``Radar`` now use equal weights when ``weights`` is ``None``, instead of raising a ``ValueError``.
+- ``Compromise``, ``Petal`` and ``Radar`` no longer modify the ``weights`` of the settings passed by the user.
 
 ## Version 5.0.0 (October 2025)
 
@@ -51,9 +96,9 @@ All notable changes of this project will be documented here.
 ``gemseo_pymoo.algos.opt.core.pymoo_problem``
 (instead of ``gemseo_pymoo.algos.opt.core.pymoo_problem_adapater``).
 - Some ``PymooProblem`` class attributes are changed:
-  - ``optimization_problem`` instead of ``opt_problem``
-  - ``normalize_design_space`` instead of ``normalize_ds``
-  - ``max_generations`` instead of ``max_gen``
+    - ``optimization_problem`` instead of ``opt_problem``
+    - ``normalize_design_space`` instead of ``normalize_ds``
+    - ``max_generations`` instead of ``max_gen``
 
 ## Version 4.0.3 (September 2025)
 

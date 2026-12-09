@@ -27,10 +27,11 @@ from math import sqrt
 from typing import ClassVar
 
 import matplotlib.pyplot as plt
-from gemseo.algos.pareto.pareto_front import ParetoFront
-from gemseo.post.base_post import BasePost
+from gemseo.optimization.pareto.pareto_front import ParetoFront
+from gemseo.post.core.base_post import BasePost
 from matplotlib.gridspec import GridSpec
 from numpy import atleast_2d
+from numpy import full
 from prettytable import PrettyTable
 from pymoo.core.plot import Plot  # noqa: TC002
 from pymoo.visualization.radar import Radar
@@ -47,13 +48,17 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
     font_size: int = 9
     """The font size for the plot texts."""
 
-    Settings: ClassVar[type[WeightedPostSettings]] = WeightedPostSettings
+    settings_class: ClassVar[type[WeightedPostSettings]] = WeightedPostSettings
 
     def _plot(self, visualization: type[Plot], settings: WeightedPostSettings) -> None:
         """Plot a multi-objective diagram for each set of weights.
 
-        A `scalarization function <https://pymoo.org/misc/decomposition.html>`_ is used
+        A [scalarization function](https://pymoo.org/misc/decomposition.html) is used
         to transform the multi-objective functions into a single-objective.
+
+        Args:
+            visualization: The Pymoo visualization class used to plot each diagram.
+            settings: The settings of the post-processing.
 
         Raises:
             TypeError: If the scalarization function is not an instance of
@@ -66,9 +71,13 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
         n_obj = self.optimization_problem.objective.dim
         obj_name = self.optimization_problem.objective.name
 
-        settings.weights = atleast_2d(settings.weights).astype(float)
+        weights = (
+            full((1, n_obj), 1.0 / n_obj)
+            if settings.weights is None
+            else atleast_2d(settings.weights).astype(float)
+        )
         # Check weight's dimension.
-        if settings.weights.shape[1] != n_obj:
+        if weights.shape[1] != n_obj:
             msg = "You must provide exactly one weight for each objective function!"
             raise ValueError(msg)
 
@@ -86,7 +95,7 @@ class MultiObjectiveDiagram(BasePost[WeightedPostSettings]):
         # Prepare points to plot.
         points, title = [], []
 
-        points, title = _apply_decomposition(points, title, pareto, settings)
+        points, title = _apply_decomposition(points, title, pareto, settings, weights)
 
         # Split in different rows depending on the number of points.
         n_plots = len(points)

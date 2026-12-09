@@ -22,10 +22,10 @@
 
 from __future__ import annotations
 
-from contextlib import nullcontext as does_not_raise
+import logging
 
 import pytest
-from gemseo.algos.opt.factory import OptimizationLibraryFactory
+from gemseo.util.testing.helper import assert_exception
 from numpy import arange
 from numpy import array
 from numpy import ones
@@ -50,7 +50,7 @@ integer_options = {"normalize_design_space": False, "stop_crit_n_x": 99}
 
 @pytest.fixture
 def knapsack_max_items() -> Knapsack:
-    """Create a :class:`.Knapsack` optimization problem.
+    """Create a `Knapsack` optimization problem.
 
     Returns:
         A Knapsack instance constrained by the number of items.
@@ -71,7 +71,7 @@ def knapsack_max_items() -> Knapsack:
 
 @pytest.fixture
 def mo_knapsack() -> MultiObjectiveKnapsack:
-    """Create a :class:`.MultiObjectiveKnapsack` optimization problem.
+    """Create a `MultiObjectiveKnapsack` optimization problem.
 
     Returns:
         A MultiObjectiveKnapsack instance.
@@ -85,118 +85,111 @@ def mo_knapsack() -> MultiObjectiveKnapsack:
 
 
 @pytest.mark.parametrize(
-    ("args", "expectation"),
+    "args",
     [
-        (
-            [arange(5), arange(4), ones(5)],
-            pytest.raises(
-                ValueError,
-                match="weights and values must have the same number of elements!",
-            ),
-        ),
-        (
-            [arange(5), arange(5), ones(5)],
-            pytest.raises(
-                ValueError, match="You have to provide at least one type of capacity!"
-            ),
-        ),
-        (
-            [arange(5), arange(5), ones(4), True, 100.0],
-            pytest.raises(
-                ValueError,
-                match="items_ub and values must have the same number of elements!",
-            ),
-        ),
-        (
-            [arange(5), arange(5), ones(5), True, 100.0, 5, ones(4)],
-            pytest.raises(
-                ValueError,
-                match=r"initial_guess must have \d+ elements!",
-            ),
-        ),
+        [arange(5), arange(4), ones(5)],
+        [arange(5), arange(5), ones(5)],
+        [arange(5), arange(5), ones(4), True, 100.0],
+        [arange(5), arange(5), ones(5), True, 100.0, 5, ones(4)],
+    ],
+    ids=[
+        "weights-values-size-mismatch",
+        "no-capacity",
+        "items-ub-values-size-mismatch",
+        "initial-guess-size-mismatch",
     ],
 )
-def test_exceptions(args, expectation):
-    """Test the exceptions raised by :class:`.Knapsack`.
+def test_exceptions(args, snapshot):
+    """Test the exceptions raised by `Knapsack`.
 
     Args:
-        args: The arguments for the :class:`.Knapsack`.
-        expectation: The expected exception.
+        args: The arguments for the `Knapsack`.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
+    with assert_exception(ValueError, snapshot):
         Knapsack(*args)
 
 
 def test_warnings(caplog):
-    """Test the warnings raised by :class:`.Knapsack`.
+    """Test the warnings raised by `Knapsack`.
 
     Args:
         caplog: Fixture to access and control log capturing.
     """
     Knapsack(arange(5), arange(5), 2 * ones(5), True, 100.0)
-    assert "binary option is ignored" in caplog.text
+    assert (
+        "gemseo_pymoo.problems.analytical.knapsack",
+        logging.WARNING,
+        "binary option is ignored because the items upper bounds were provided!",
+    ) in caplog.record_tuples
 
 
 @pytest.mark.parametrize(
-    ("args", "expectation"),
-    [
-        (
-            [0],
-            pytest.raises(
-                ValueError, match="Number of items must be a positive number!"
-            ),
-        ),
-        (
-            [10, 2.0],
-            pytest.raises(
-                ValueError, match=r"capacity_level must be in the interval \(0, 1\)!"
-            ),
-        ),
-        ([10, 0.5, True, "multi"], does_not_raise()),
-        ([10, 0.5, False, "single"], does_not_raise()),
-    ],
+    "args",
+    [[0], [10, 2.0]],
+    ids=["no-items", "capacity-level-out-of-range"],
 )
-def test_problem_creator(args, expectation):
-    """Test the :meth:`.create_random_knapsack_problem` method.
+def test_problem_creator_exceptions(args, snapshot):
+    """Test the exceptions raised by `create_random_knapsack_problem`.
 
     Args:
-        args: The arguments for the :meth:`.create_random_knapsack_problem`.
-        expectation: The expected exception.
+        args: The arguments for the `create_random_knapsack_problem`.
+        snapshot: Fixture to compare the exception message with a snapshot.
     """
-    with expectation:
+    with assert_exception(ValueError, snapshot):
         create_random_knapsack_problem(*args)
 
 
-def test_optimization(knapsack_max_items):
+@pytest.mark.parametrize(
+    ("args", "problem_class", "objective_dimension"),
+    [
+        ([10, 0.5, True, "multi"], MultiObjectiveKnapsack, 2),
+        ([10, 0.5, False, "single"], Knapsack, 1),
+    ],
+    ids=["multi", "single"],
+)
+def test_problem_creator(args, problem_class, objective_dimension):
+    """Test the `create_random_knapsack_problem` method.
+
+    Args:
+        args: The arguments for the `create_random_knapsack_problem`.
+        problem_class: The expected class of the problem.
+        objective_dimension: The expected dimension of the objective.
+    """
+    problem = create_random_knapsack_problem(*args)
+    # `MultiObjectiveKnapsack` derives from `Knapsack`: compare the exact types.
+    assert type(problem) is problem_class
+    assert problem.objective.dim == objective_dimension
+
+
+def test_optimization(knapsack_max_items, execute_algo):
     """Test the knapsack problem with the ``capacity_items`` constraint.
 
     Args:
         knapsack_max_items: Fixture returning a Knapsack `OptimizationProblem`
             constrained by the number of items.
+        execute_algo: Fixture to execute a problem with an algorithm.
     """
     x_opt, f_opt = knapsack_max_items.solution
 
     options = dict(max_iter=800, max_gen=20, **integer_operators, **integer_options)
-    res = OptimizationLibraryFactory().execute(
-        knapsack_max_items, algo_name="PYMOO_NSGA2", **options
-    )
+    res = execute_algo(knapsack_max_items, "PYMOO_NSGA2", **options)
 
     assert_array_equal(x_opt, res.x_opt)
     assert_array_equal(f_opt, res.f_opt)
 
 
-def test_mo_maximize(mo_knapsack):
+def test_mo_maximize(mo_knapsack, execute_algo):
     """Test the ``maximize objective`` option.
 
     Args:
         mo_knapsack: Fixture returning a MultiObjectiveKnapsack `OptimizationProblem`.
+        execute_algo: Fixture to execute a problem with an algorithm.
     """
     mo_knapsack.minimize_objective = False
 
     options = dict(max_iter=500, max_gen=20, **integer_operators, **integer_options)
-    res = OptimizationLibraryFactory().execute(
-        mo_knapsack, algo_name="PYMOO_NSGA2", **options
-    )
+    res = execute_algo(mo_knapsack, "PYMOO_NSGA2", **options)
 
     # Known solution (one of the anchor points).
     anchor_x = zeros(10)

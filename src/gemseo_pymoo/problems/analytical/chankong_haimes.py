@@ -22,20 +22,20 @@ r"""**Chankong and Haimes multi-objective problem**.
 
 This module implements the Chankong and Haimes multi-objective problem:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the objective function }
-   & f_1(x, y) = 2 + (x - 2)^2 + (y - 1)^2 \\
-   & f_2(x, y) = 9x - (y - 1)^2 \\
-   \text{with respect to the design variables }&x,\,y \\
-   \text{subject to the general constraints }
-   & g_1(x, y) = x^2 + y^2 \leq 225.0\\
-   & g_2(x, y) = x - 3y + 10 \leq 0.0\\
-   \text{subject to the bound constraints }
-   & -20.0 \leq x \leq 20.\\
-   & -20.0 \leq y \leq 20.
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the objective function }
+& f_1(x, y) = 2 + (x - 2)^2 + (y - 1)^2 \\
+& f_2(x, y) = 9x - (y - 1)^2 \\
+\text{with respect to the design variables }&x,\,y \\
+\text{subject to the general constraints }
+& g_1(x, y) = x^2 + y^2 \leq 225.0\\
+& g_2(x, y) = x - 3y + 10 \leq 0.0\\
+\text{subject to the bound constraints }
+& -20.0 \leq x \leq 20.\\
+& -20.0 \leq y \leq 20.
+\end{aligned}
+$$
 
 Chankong, V., & Haimes, Y. Y. (2008).
 Multiobjective decision making: theory and methodology.
@@ -46,9 +46,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from gemseo.algos.design_space import DesignSpace
-from gemseo.algos.optimization_problem import OptimizationProblem
-from gemseo.core.mdo_functions.mdo_function import MDOFunction
+from gemseo.core.function.array_function import ArrayFunction
+from gemseo.optimization import OptimizationProblem
+from gemseo.space import DesignSpace
 from numpy import array
 from numpy import zeros
 
@@ -68,9 +68,10 @@ class ChankongHaimes(OptimizationProblem):
         """The constructor.
 
         Initialize the ChankongHaimes
-        :class:`~gemseo.algos.opt_problem.OptimizationProblem` by defining the
-        :class:`~gemseo.algos.design_space.DesignSpace` and the objective and
-        constraints functions.
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the
+        [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective and constraints functions.
 
         Args:
             lower_bound: The lower bound (common value to all variables).
@@ -93,37 +94,37 @@ class ChankongHaimes(OptimizationProblem):
         super().__init__(design_space)
 
         # Set objective function.
-        self.objective = MDOFunction(
+        self.objective = ArrayFunction(
             self.compute_objective,
             name="changkong_haimes",
-            f_type=MDOFunction.FunctionType.OBJ,
+            f_type=ArrayFunction.FunctionType.OBJ,
             jac=self.compute_objective_jacobian,
             expr="[2 + (x-2)**2 + (y-1)**2, 9*x - (y-1)**2]",
             input_names=["x", "y"],
             dim=2,
         )
 
-        ineq1 = MDOFunction(
+        ineq1 = ArrayFunction(
             self.compute_constraint_1,
             name="ineq1",
-            f_type=MDOFunction.ConstraintType.INEQ,
+            f_type=ArrayFunction.ConstraintType.INEQ,
             jac=self.compute_constraint_1_jacobian,
             expr="x**2 + y**2 - 225",
             input_names=["x", "y"],
             dim=1,
         )
-        self.add_constraint(ineq1, constraint_type=MDOFunction.ConstraintType.INEQ)
+        self.add_constraint(ineq1, constraint_type=ArrayFunction.ConstraintType.INEQ)
 
-        ineq2 = MDOFunction(
+        ineq2 = ArrayFunction(
             self.compute_constraint_2,
             name="ineq2",
-            f_type=MDOFunction.ConstraintType.INEQ,
+            f_type=ArrayFunction.ConstraintType.INEQ,
             jac=self.compute_constraint_2_jacobian,
             expr="x - 3*y + 10",
             input_names=["x", "y"],
             dim=1,
         )
-        self.add_constraint(ineq2, constraint_type=MDOFunction.ConstraintType.INEQ)
+        self.add_constraint(ineq2, constraint_type=ArrayFunction.ConstraintType.INEQ)
 
     @staticmethod
     def compute_objective(design_variables: ndarray) -> ndarray:

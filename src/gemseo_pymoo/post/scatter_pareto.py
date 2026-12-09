@@ -24,10 +24,11 @@ from __future__ import annotations
 
 from math import degrees
 from typing import ClassVar
+from typing import TypeAlias
 
 import matplotlib.pyplot as plt
-from gemseo.algos.pareto.pareto_front import ParetoFront
-from gemseo.post.base_post import BasePost
+from gemseo.optimization.pareto.pareto_front import ParetoFront
+from gemseo.post.core.base_post import BasePost
 from matplotlib.patches import FancyArrowPatch
 from matplotlib.text import Annotation
 from numpy import arctan
@@ -37,15 +38,15 @@ from pymoo.visualization.scatter import Scatter as PymooScatter
 
 from gemseo_pymoo.post.core.plot_features import Annotation3D
 from gemseo_pymoo.post.core.plot_features import Arrow3D
-from gemseo_pymoo.post.scatter_pareto_settings import ScatterParetoPostSettings
+from gemseo_pymoo.post.scatter_pareto_settings import ScatterPareto_Settings
 
-PlotPropertiesType = dict[str, str | int | float | bool]
+PlotPropertiesType: TypeAlias = dict[str, str | int | float | bool]
 
 
-class ScatterPareto(BasePost[ScatterParetoPostSettings]):
+class ScatterPareto(BasePost[ScatterPareto_Settings]):
     """Scatter plot with pareto points and points of interest.
 
-    See `Scatter <https://pymoo.org/visualization/scatter.html>`_.
+    See [Scatter](https://pymoo.org/visualization/scatter.html).
 
     Note:
         This post-processor assumes the optimization has converged to a well-defined
@@ -92,10 +93,13 @@ class ScatterPareto(BasePost[ScatterParetoPostSettings]):
     }
     """The properties for the annotations."""
 
-    Settings: ClassVar[type[ScatterParetoPostSettings]] = ScatterParetoPostSettings
+    settings_class: ClassVar[type[ScatterPareto_Settings]] = ScatterPareto_Settings
 
-    def _plot(self, settings: ScatterParetoPostSettings) -> None:
+    def _plot(self, settings: ScatterPareto_Settings) -> None:
         """Scatter plot of the pareto front along with the points of interest.
+
+        Args:
+            settings: The settings of the post-processing.
 
         Raises:
             ValueError: Either if the number of objectives is not 2 or 3,

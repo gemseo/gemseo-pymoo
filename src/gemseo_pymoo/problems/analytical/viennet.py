@@ -22,27 +22,27 @@ r"""**Viennet multi-objective problem**.
 
 This module implements the Viennet multi-objective unconstrained problem:
 
-.. math::
-
-   \begin{aligned}
-   \text{minimize the objective function }
-   & f_1(x, y) = (x^2 + y^2) / 2 + sin(x^2 + y^2) \\
-   & f_2(x, y) = (3x - 2y + 4)^2 / 8 + (x - y + 1)^2 / 27 + 15 \\
-   & f_3(x, y) = 1 / (x^2 + y^2 + 1) - 1.1 e^{-(x^2 + y^2)} \\
-   \text{with respect to the design variables }&x,\,y \\
-   \text{subject to the bound constraints }
-   & -3.0 \leq x \leq 3.0\\
-   & -3.0 \leq y \leq 3.0
-   \end{aligned}
+$$
+\begin{aligned}
+\text{minimize the objective function }
+& f_1(x, y) = (x^2 + y^2) / 2 + sin(x^2 + y^2) \\
+& f_2(x, y) = (3x - 2y + 4)^2 / 8 + (x - y + 1)^2 / 27 + 15 \\
+& f_3(x, y) = 1 / (x^2 + y^2 + 1) - 1.1 e^{-(x^2 + y^2)} \\
+\text{with respect to the design variables }&x,\,y \\
+\text{subject to the bound constraints }
+& -3.0 \leq x \leq 3.0\\
+& -3.0 \leq y \leq 3.0
+\end{aligned}
+$$
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from gemseo.algos.design_space import DesignSpace
-from gemseo.algos.optimization_problem import OptimizationProblem
-from gemseo.core.mdo_functions.mdo_function import MDOFunction
+from gemseo.core.function.array_function import ArrayFunction
+from gemseo.optimization import OptimizationProblem
+from gemseo.space import DesignSpace
 from numpy import cos as np_cos
 from numpy import exp as np_exp
 from numpy import sin as np_sin
@@ -63,9 +63,10 @@ class Viennet(OptimizationProblem):
     ) -> None:
         """The constructor.
 
-        Initialize the Viennet :class:`~gemseo.algos.opt_problem.OptimizationProblem`
-        by defining the :class:`~gemseo.algos.design_space.DesignSpace` and the
-        objective function.
+        Initialize the Viennet
+        [OptimizationProblem][gemseo.optimization.problem.OptimizationProblem]
+        by defining the [DesignSpace][gemseo.space.design.DesignSpace]
+        and the objective function.
 
         Args:
             lower_bound: The lower bound (common value to all variables).
@@ -89,10 +90,10 @@ class Viennet(OptimizationProblem):
         super().__init__(design_space)
 
         # Set objective function.
-        self.objective = MDOFunction(
+        self.objective = ArrayFunction(
             self.compute_objective,
             name="viennet",
-            f_type=MDOFunction.FunctionType.OBJ,
+            f_type=ArrayFunction.FunctionType.OBJ,
             jac=self.compute_objective_jacobian,
             expr="[(x**2 + y**2) / 2 + sin(x**2 + y**2), 9*x - (y-1)**2,"
             "(3*x - 2*y + 4)**2 / 8 + (x - y + 1)^2 / 27 + 15,"

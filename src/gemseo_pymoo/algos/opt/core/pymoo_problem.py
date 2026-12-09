@@ -19,18 +19,19 @@
 #                           documentation
 #        :author: Gabriel Max DE MENDONÇA ABRANTES
 #                 François Gallard
-"""An adapter for pymoo :class:`~pymoo.core.problem.Problem`."""
+"""An adapter for pymoo [Problem][pymoo.core.problem.Problem]."""
 
 from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING
 from typing import Any
+from typing import TypeAlias
 
-from gemseo.algos.stop_criteria import TerminationCriterion
 from gemseo.core.parallel_execution.callable_parallel_execution import (
     CallableParallelExecution,
 )
+from gemseo.core.problem.termination_criterion import TerminationCriterion
 from numpy import allclose
 from numpy import array
 from numpy import atleast_1d
@@ -50,12 +51,14 @@ from gemseo_pymoo.algos.stop_criteria import HyperVolumeToleranceReached
 from gemseo_pymoo.algos.stop_criteria import MaxGenerationsReached
 
 if TYPE_CHECKING:
-    from gemseo.algos.opt.base_optimization_library import BaseOptimizationLibrary
-    from gemseo.algos.optimization_problem import OptimizationProblem
-    from gemseo.core.mdo_functions.mdo_function import MDOFunction
+    from gemseo.core.function.array_function import ArrayFunction
+    from gemseo.optimization import OptimizationProblem
+    from gemseo.optimization.core.base_optimization_library import (
+        BaseOptimizationLibrary,
+    )
 
-LOGGER = logging.getLogger(__name__)
-OPTLibraryOutputType = tuple[dict[str, float | ndarray], dict[str, ndarray]]
+logger = logging.getLogger(__name__)
+OPTLibraryOutputType: TypeAlias = tuple[dict[str, float | ndarray], dict[str, ndarray]]
 
 
 class PymooProblem(Problem):
@@ -100,7 +103,7 @@ class PymooProblem(Problem):
     _parallel: CallableParallelExecution | None
     """The object handling the parallel execution."""
 
-    _ineq_constraints: tuple[MDOFunction]
+    _ineq_constraints: tuple[ArrayFunction]
     """The problem's inequality constraints."""
 
     _has_hv_ref_point_changed: bool
@@ -116,8 +119,8 @@ class PymooProblem(Problem):
         """Initialize from a GEMSEO optimization problem.
 
         It also sets up a parallel object
-        :class:`~gemseo.core.parallel_execution.ParallelExecution` for
-        multiprocessing purposes.
+        [CallableParallelExecution][gemseo.core.parallel_execution.callable_parallel_execution.CallableParallelExecution]
+        for multiprocessing purposes.
 
         Args:
             optimization_problem: The GEMSEO problem to convert to a pymoo problem.
@@ -147,7 +150,7 @@ class PymooProblem(Problem):
         # Set up for parallel execution.
         n_processes = options.pop("n_processes")
         if n_processes > 1:
-            LOGGER.info(
+            logger.info(
                 "Running Optimization in parallel on n_processes = %d", n_processes
             )
             self._parallel = CallableParallelExecution(
@@ -180,7 +183,7 @@ class PymooProblem(Problem):
             xl=lower_bounds,
             xu=upper_bounds,
             type_var=array([
-                design_space.get_type(var) for var in design_space.variable_names
+                design_space.variables[var].type for var in list(design_space.variables)
             ]),
             **options,
         )
@@ -248,19 +251,15 @@ class PymooProblem(Problem):
         Returns:
             The objectives and the constraints evaluations.
         """
-        sample_to_design = self.optimization_problem.design_space.untransform_vect
-        round_vect = self.optimization_problem.design_space.round_vect
         database = self.optimization_problem.database
+        # The database is shared with the problem built by the user,
+        # hence its keys are expressed in the original design space.
+        to_original_space = self._driver._transformation.inverse_transform_value
 
         # Initialize the order as it is not necessarily guaranteed
         # when using parallel execution.
         for x_i in design_variables:
-            if self.normalize_design_space:
-                x_u = sample_to_design(x_i)
-                x_r = round_vect(x_u)
-                database.store(x_r, {})
-            else:
-                database.store(x_i, {})
+            database.store(to_original_space(x_i), {})
 
         # Define a callback function to store the samples on the fly
         # during the parallel execution.
@@ -275,15 +274,10 @@ class PymooProblem(Problem):
                 outputs: The outputs of the parallel execution.
             """
             outs, _ = outputs
-            if self.normalize_design_space:
-                x_u_ = sample_to_design(design_variables[index])
-                x_r_ = round_vect(x_u_)
-            else:
-                x_r_ = design_variables[index]
-            database.store(x_r_, outs)
+            database.store(to_original_space(design_variables[index]), outs)
 
         # The list of inputs of the tasks is the list of samples.
-        self._parallel.execute(design_variables, exec_callback=store_callback)
+        self._parallel.execute(design_variables, exec_callbacks=[store_callback])
 
         # We added empty entries by default to keep order in the database
         # but when the calculation point is failed, this is not consistent
@@ -293,13 +287,8 @@ class PymooProblem(Problem):
         # Retrieve objectives and constraints from database.
         obj, cstrs = [], []
         for x_i in design_variables:
-            # Unormalize vector to access the right key in the database.
-            if self.normalize_design_space:
-                x_u = sample_to_design(x_i)
-                x_i = round_vect(x_u)
-
             # Dictionary with all functions evaluation for the current key x_i.
-            funcs = database.get(x_i)
+            funcs = database.get(to_original_space(x_i))
 
             if self.n_constr:
                 c_values = [
@@ -324,8 +313,7 @@ class PymooProblem(Problem):
         self._driver._progress_bar = None
         self.optimization_problem.database.clear_listeners()
         return self.optimization_problem.evaluate_functions(
-            design_vector=sample,
-            design_vector_is_normalized=self.normalize_design_space,
+            input_value=sample, input_value_is_normalized=self.normalize_design_space
         )
 
     def _new_generation_callback(self, obj: list[ndarray]) -> None:
@@ -355,7 +343,7 @@ class PymooProblem(Problem):
         if f_hist_feasible:
             obj_hist_feasible = vstack([f_val[obj_name] for f_val in f_hist_feasible])
         else:
-            LOGGER.debug(
+            logger.debug(
                 "Generation %d does not yield any feasible solution. "
                 "Current hypervolume set to 0!",
                 self._n_generations,
@@ -375,7 +363,7 @@ class PymooProblem(Problem):
         # Recalculates the hypervolume history for the last stop_crit_n_hv-generations
         # if the reference point has changed.
         if not all(new_hv_ref_point == self._hv_ref_point[-self._stop_crit_n_hv :]):
-            LOGGER.debug(
+            logger.debug(
                 "The hypervolume reference point changed from %s to %s",
                 self._hv_ref_point,
                 new_hv_ref_point,
@@ -390,11 +378,11 @@ class PymooProblem(Problem):
             ):
                 obj_history = self._hv_obj_hist_feasible[gen_i]
                 self._hv_history[gen_i] = hyper_volume.do(obj_history)
-                LOGGER.debug(
+                logger.debug(
                     "Updating the hypervolume value for the %s ith-generation", gen_i
                 )
 
-            LOGGER.debug(
+            logger.debug(
                 "The hypervolume history has been updated for the last %s generations.",
                 self._stop_crit_n_hv,
             )
@@ -402,7 +390,7 @@ class PymooProblem(Problem):
         # Compute the hypervolume indicator for the current generation.
         hyper_volume = Hypervolume(ref_point=self._hv_ref_point, nds=True)
         self._hv_history.append(hyper_volume.do(obj_hist_feasible))
-        LOGGER.debug(
+        logger.debug(
             "Hypervolume at generation %d: %g",
             self._n_generations,
             self._hv_history[-1],
@@ -419,7 +407,7 @@ class PymooProblem(Problem):
         # Wait until at least one generation have feasible individuals,
         # and therefore a non-zero hypervolume is available.
         if hv_average == 0:
-            LOGGER.debug(
+            logger.debug(
                 "Last %d generations did not yield any feasible solution. "
                 "Hypervolume stopping criterion is ignored!",
                 self._stop_crit_n_hv,
@@ -436,7 +424,7 @@ class PymooProblem(Problem):
                     self._hv_history[gen_i] = hyper_volume.do(
                         self._hv_obj_hist_feasible[gen_i]
                     )
-            LOGGER.debug("Hypervolume history updated due to reference point change.")
+            logger.debug("Hypervolume history updated due to reference point change.")
 
         # Termination criterion based on the convergence of the pareto front.
         if allclose(

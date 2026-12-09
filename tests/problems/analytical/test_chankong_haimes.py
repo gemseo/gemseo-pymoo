@@ -31,7 +31,7 @@ from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
 
 @pytest.fixture
 def chankong_haimes() -> ChankongHaimes:
-    """Create a :class:`.ChankongHaimes` optimization problem.
+    """Create a `ChankongHaimes` optimization problem.
 
     Returns:
         A ChankongHaimes instance.

@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from functools import partial
 
-from gemseo.post.base_post_settings import BasePostSettings
-from gemseo.utils.pydantic import copy_field
-from gemseo.utils.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
+from gemseo.post.core.base_post_settings import BasePostSettings
+from gemseo.util.pydantic import copy_field
+from gemseo.util.pydantic_ndarray import NDArrayPydantic  # noqa: TC002
 from pydantic import Field
 from pydantic import NonNegativeFloat
 from pydantic import PositiveFloat
@@ -31,14 +31,11 @@ from pymoo.decomposition.weighted_sum import WeightedSum
 from gemseo_pymoo.post.base_pymoo_post_settings import BasePymooPostSettings
 from gemseo_pymoo.post.base_pymoo_post_settings import _array_validation_function
 
-copy_field_opt = partial(copy_field, model=BasePostSettings)
+_copy_field_opt = partial(copy_field, model=BasePostSettings)
 
 
 class WeightedPostSettings(BasePymooPostSettings):
-    """The settings common to Compromise, Petal and Radar gemseo-pymoo post-processing.
-
-    classes.
-    """
+    """The settings common to the Compromise, Petal and Radar post-processings."""
 
     decomposition: Decomposition | None = Field(
         default=None,
@@ -65,7 +62,7 @@ class WeightedPostSettings(BasePymooPostSettings):
         default=True, description="Whether the objectives should be normalized."
     )
 
-    fig_size: tuple[PositiveFloat, PositiveFloat] = copy_field_opt(
+    fig_size: tuple[PositiveFloat, PositiveFloat] = _copy_field_opt(
         "fig_size", default=(10, 6)
     )
 

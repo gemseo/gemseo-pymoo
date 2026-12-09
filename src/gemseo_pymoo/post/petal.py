@@ -27,25 +27,26 @@ from typing import ClassVar
 from pymoo.visualization.petal import Petal as PymooPetal
 
 from gemseo_pymoo.post.core.multi_objective_diagram import MultiObjectiveDiagram
-from gemseo_pymoo.post.petal_settings import PetalPostSettings
+from gemseo_pymoo.post.petal_settings import Petal_Settings
 
 
 class Petal(MultiObjectiveDiagram):
-    """`Petal diagrams <https://pymoo.org/visualization/petal.html>`_).
+    """[Petal diagrams](https://pymoo.org/visualization/petal.html).
 
     Note:
         This post-processor assumes the optimization has converged to a well-defined
         pareto front.
     """
 
-    _TARGET_CLASS_NAME = "Petal"
+    settings_class: ClassVar[type[Petal_Settings]] = Petal_Settings
 
-    Settings: ClassVar[type[PetalPostSettings]] = PetalPostSettings
-
-    def _plot(self, settings: PetalPostSettings) -> None:
+    def _plot(self, settings: Petal_Settings) -> None:
         """Plot one petal diagram for each set of weights.
 
-        A `scalarization function <https://pymoo.org/misc/decomposition.html>`_ is used
+        A [scalarization function](https://pymoo.org/misc/decomposition.html) is used
         to transform the multi-objective functions into a single-objective.
+
+        Args:
+            settings: The settings of the post-processing.
         """
         super()._plot(visualization=PymooPetal, settings=settings)

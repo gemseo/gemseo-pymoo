@@ -1,0 +1,13 @@
+# serializer version: 1
+# name: test_exceptions_compromise[weights-size-mismatch]
+  'You must provide exactly one weight for each objective function!'
+# ---
+# name: test_exceptions_diagrams[petal-weights-size-mismatch]
+  'You must provide exactly one weight for each objective function!'
+# ---
+# name: test_exceptions_diagrams[radar-with-2-objectives]
+  'The Radar post-processing is only suitable for optimization problems with at least 3 objective functions!'
+# ---
+# name: test_exceptions_scatter
+  'This post-processing is only suitable for optimization problems with 2 or 3 objective functions!'
+# ---
