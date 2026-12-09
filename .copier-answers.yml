@@ -1,9 +1,10 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: e91b18e
+_commit: dc389c7
 _src_path: https://gitlab.com/gemseo/dev/copier-gemseo
 author_email: contact@gemseo.org
 author_name: GEMSEO developers
-gemseo_min_version: '6'
+ci_include: component
+gemseo_min_version: 7.0.0rc0
 package_is_a_gemseo_plugin: true
 project_is_open_source: true
 project_name: gemseo-pymoo

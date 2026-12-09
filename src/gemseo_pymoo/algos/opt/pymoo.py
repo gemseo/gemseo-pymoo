@@ -30,17 +30,16 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import ClassVar
-from typing import Final
+from typing import TypeAlias
 
-from gemseo.algos.multiobjective_optimization_result import (
-    MultiObjectiveOptimizationResult,
+from gemseo.core.problem.termination_criterion import TerminationCriterion  # noqa: TC002
+from gemseo.optimization import OptimizationProblem  # noqa: TC002
+from gemseo.optimization.core.base_optimization_library import BaseOptimizationLibrary
+from gemseo.optimization.core.base_optimization_library import (
+    OptimizationAlgorithmDescription,
 )
-from gemseo.algos.opt.base_optimization_library import BaseOptimizationLibrary
-from gemseo.algos.opt.base_optimization_library import OptimizationAlgorithmDescription
-from gemseo.algos.opt.base_optimizer_settings import BaseOptimizerSettings
-from gemseo.algos.optimization_problem import OptimizationProblem  # noqa: TC002
-from gemseo.algos.optimization_result import OptimizationResult
-from gemseo.algos.stop_criteria import TerminationCriterion  # noqa: TC002
+from gemseo.optimization.multiobjective_result import MultiObjectiveOptimizationResult
+from gemseo.optimization.result import OptimizationResult
 from numpy import inf
 from numpy import prod as np_prod
 from numpy import size as np_size
@@ -58,18 +57,16 @@ from pymoo.core.selection import Selection
 from pymoo.operators.mutation.pm import PolynomialMutation
 from pymoo.optimize import minimize
 from pymoo.util.ref_dirs import get_reference_directions
-from pymoo.util.reference_direction import (
-    MultiLayerReferenceDirectionFactory,  # noqa: TC002
-)
+from pymoo.util.reference_direction import MultiLayerReferenceDirectionFactory  # noqa: TC002
 from pymoo.util.reference_direction import ReferenceDirectionFactory  # noqa: TC002
 
-from gemseo_pymoo.algos.opt._base_pymoo_settings import BasePymooSettings
-from gemseo_pymoo.algos.opt._settings.ga_settings import GASettings
-from gemseo_pymoo.algos.opt._settings.nsga2_settings import NSGA2Settings
-from gemseo_pymoo.algos.opt._settings.nsga3_settings import NSGA3Settings
-from gemseo_pymoo.algos.opt._settings.rnsga3_settings import RNSGA3Settings
-from gemseo_pymoo.algos.opt._settings.unsga3_settings import UNSGA3Settings
+from gemseo_pymoo.algos.opt.base_pymoo_settings import BasePymooSettings
 from gemseo_pymoo.algos.opt.core.pymoo_problem import PymooProblem
+from gemseo_pymoo.algos.opt.settings.ga_settings import PYMOO_GA_Settings
+from gemseo_pymoo.algos.opt.settings.nsga2_settings import PYMOO_NSGA2_Settings
+from gemseo_pymoo.algos.opt.settings.nsga3_settings import PYMOO_NSGA3_Settings
+from gemseo_pymoo.algos.opt.settings.rnsga3_settings import PYMOO_RNSGA3_Settings
+from gemseo_pymoo.algos.opt.settings.unsga3_settings import PYMOO_UNSGA3_Settings
 from gemseo_pymoo.algos.stop_criteria import DesignSpaceExploredException
 from gemseo_pymoo.algos.stop_criteria import HyperVolumeToleranceReached
 from gemseo_pymoo.algos.stop_criteria import MaxGenerationsReached
@@ -77,9 +74,9 @@ from gemseo_pymoo.algos.stop_criteria import MaxGenerationsReached
 if TYPE_CHECKING:
     from numpy import ndarray
 
-LOGGER = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
-EvolutionaryOperatorTypes = Crossover | Mutation | Sampling | Selection
+_EvolutionaryOperatorTypes: TypeAlias = Crossover | Mutation | Sampling | Selection
 
 
 @dataclass
@@ -100,87 +97,87 @@ class PymooAlgorithmDescription(OptimizationAlgorithmDescription):
 
     for_linear_problems: bool = False
 
-    Settings: type[BasePymooSettings] = BasePymooSettings
+    settings_class: type[BasePymooSettings] = BasePymooSettings
     """ "The option validation model for Gemseo Pymoo optimization library plugin."""
 
 
 class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
     """Pymoo optimization library interface.
 
-    See :class:`gemseo.algos.opt.optimization_library.OptimizationLibrary`.
+    See
+    [BaseOptimizationLibrary][gemseo.optimization.core.base_optimization_library.BaseOptimizationLibrary].
     """
 
-    __DOC: Final[str] = "https://www.pymoo.org/algorithms/"
+    __doc_url: ClassVar[str] = "https://www.pymoo.org/algorithms/"
+    """The root URL of the pymoo algorithm pages."""
 
-    N_PROCESSES: Final[str] = "n_processes"
+    _n_processes: ClassVar[str] = "n_processes"
     """The tag for the number of processes to use."""
 
-    MAX_GEN: Final[str] = "max_gen"
+    _max_gen: ClassVar[str] = "max_gen"
     """The tag for the maximum number of generations allowed."""
 
-    HV_TOL_REL: Final[str] = "hv_tol_rel"
+    _hv_tol_rel: ClassVar[str] = "hv_tol_rel"
     """The tag for the relative tolerance used in the hypervolume convergence check."""
 
-    HV_TOL_ABS: Final[str] = "hv_tol_abs"
+    _hv_tol_abs: ClassVar[str] = "hv_tol_abs"
     """The tag for the absolute tolerance used in the hypervolume convergence check."""
 
-    STOP_CRIT_N_HV: Final[str] = "stop_crit_n_hv"
+    _stop_crit_n_hv: ClassVar[str] = "stop_crit_n_hv"
     """The tag for the number of generations to account for in the hypervolume check."""
 
-    __PYMOO_PREFIX: Final[str] = "PYMOO_"
+    __pymoo_prefix: ClassVar[str] = "PYMOO_"
     """The prefix added to the internal algorithm's name."""
 
-    CROSSOVER_OPERATOR: Final[str] = "crossover"
+    _crossover_operator: ClassVar[str] = "crossover"
     """The crossover operator's name."""
 
-    MUTATION_OPERATOR: Final[str] = "mutation"
+    _mutation_operator: ClassVar[str] = "mutation"
     """The mutation operator's name."""
 
-    SAMPLING_OPERATOR: Final[str] = "sampling"
+    _sampling_operator: ClassVar[str] = "sampling"
     """The sampling operator's name."""
 
-    SELECTION_OPERATOR: Final[str] = "selection"
+    _selection_operator: ClassVar[str] = "selection"
     """The selection operator's name."""
 
-    EVOLUTIONARY_OPERATORS: Final[dict[str, Operator]] = {
-        CROSSOVER_OPERATOR: Crossover,
-        MUTATION_OPERATOR: Mutation,
-        SAMPLING_OPERATOR: Sampling,
-        SELECTION_OPERATOR: Selection,
+    _evolutionary_operators: ClassVar[dict[str, Operator]] = {
+        _crossover_operator: Crossover,
+        _mutation_operator: Mutation,
+        _sampling_operator: Sampling,
+        _selection_operator: Selection,
     }
     """A dictionary with all evolutionary operators available as keys and their Pymoo
     classes as values."""
 
-    PYMOO_GA: Final[str] = "PYMOO_GA"
+    _pymoo_ga: ClassVar[str] = "PYMOO_GA"
     """The GEMSEO alias for the Genetic Algorithm."""
 
-    PYMOO_NSGA2: Final[str] = "PYMOO_NSGA2"
+    _pymoo_nsga2: ClassVar[str] = "PYMOO_NSGA2"
     """The GEMSEO alias for the Non-dominated Sorting Genetic Algorithm II."""
 
-    PYMOO_NSGA3: Final[str] = "PYMOO_NSGA3"
+    _pymoo_nsga3: ClassVar[str] = "PYMOO_NSGA3"
     """The GEMSEO alias for the Non-dominated Sorting Genetic Algorithm III."""
 
-    PYMOO_UNSGA3: Final[str] = "PYMOO_UNSGA3"
+    _pymoo_unsga3: ClassVar[str] = "PYMOO_UNSGA3"
     """The GEMSEO alias for the Unified NSGA-III."""
 
-    PYMOO_RNSGA3: Final[str] = "PYMOO_RNSGA3"
+    _pymoo_rnsga3: ClassVar[str] = "PYMOO_RNSGA3"
     """The GEMSEO alias for the Reference Point Based NSGA-III."""
 
-    __PYMOO_ = "PYMOO_"
-
-    LIBRARY_NAME: Final[str] = "pymoo"
+    _library_name: ClassVar[str] = "pymoo"
     """The library's name."""
 
     pymoo_n_gen: int = 10000000
     """The pymoo's termination criterion based on the number of generations."""
 
-    _stop_crit_n_hv: int = 5
+    _n_hv_generations: int = 5
     """The number of generations to account for in the hypervolume convergence check."""
 
     _ds_size: int
     """The design space size."""
 
-    _RESULT_CLASS: ClassVar[type[OptimizationResult]] = MultiObjectiveOptimizationResult
+    _result_class: ClassVar[type[OptimizationResult]] = MultiObjectiveOptimizationResult
     """The class used to present the result of the optimization."""
 
     ALGORITHM_INFOS: ClassVar[dict[str, PymooAlgorithmDescription]] = {
@@ -193,8 +190,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             require_gradient=False,
             positive_constraints=True,
             handle_multiobjective=False,
-            website=f"{__DOC}soo/ga.html",
-            Settings=GASettings,
+            website=f"{__doc_url}soo/ga.html",
+            settings_class=PYMOO_GA_Settings,
         ),
         "PYMOO_NSGA2": PymooAlgorithmDescription(
             algorithm_name="NSGA2",
@@ -208,8 +205,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             require_gradient=False,
             positive_constraints=True,
             handle_multiobjective=True,
-            website=f"{__DOC}moo/nsga2.html",
-            Settings=NSGA2Settings,
+            website=f"{__doc_url}moo/nsga2.html",
+            settings_class=PYMOO_NSGA2_Settings,
         ),
         "PYMOO_NSGA3": PymooAlgorithmDescription(
             algorithm_name="NSGA3",
@@ -223,8 +220,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             require_gradient=False,
             positive_constraints=True,
             handle_multiobjective=True,
-            website=f"{__DOC}moo/nsga3.html",
-            Settings=NSGA3Settings,
+            website=f"{__doc_url}moo/nsga3.html",
+            settings_class=PYMOO_NSGA3_Settings,
         ),
         "PYMOO_UNSGA3": PymooAlgorithmDescription(
             algorithm_name="UNSGA3",
@@ -235,8 +232,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             require_gradient=False,
             positive_constraints=True,
             handle_multiobjective=True,
-            website=f"{__DOC}moo/unsga3.html",
-            Settings=UNSGA3Settings,
+            website=f"{__doc_url}moo/unsga3.html",
+            settings_class=PYMOO_UNSGA3_Settings,
         ),
         "PYMOO_RNSGA3": PymooAlgorithmDescription(
             algorithm_name="RNSGA3",
@@ -249,8 +246,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             require_gradient=False,
             positive_constraints=True,
             handle_multiobjective=True,
-            website=f"{__DOC}moo/rnsga3.html",
-            Settings=RNSGA3Settings,
+            website=f"{__doc_url}moo/rnsga3.html",
+            settings_class=PYMOO_RNSGA3_Settings,
         ),
     }
 
@@ -276,7 +273,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         """Check if the algorithm is capable of handling the optimization problem.
 
         All algorithms implemented are capable of handling  multi-objective problems,
-        except the :class:`~pymoo.algorithms.soo.nonconvex.ga.GA` one.
+        except the [`GA`](https://pymoo.org/algorithms/soo/ga.html) one.
 
         Args:
             opt_problem: The problem to be solved.
@@ -298,7 +295,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
     def _check_operator_suitable(
         lower_bounds: ndarray,
         upper_bounds: ndarray,
-        operator_instance: EvolutionaryOperatorTypes,
+        operator_instance: _EvolutionaryOperatorTypes,
         operator_class: Operator,
     ) -> None:
         """Check operator suitability according to design variables type and bounds.
@@ -314,8 +311,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             TypeError: If the ``operator_instance`` is not an instance of the required
                 ``operator_class``.
             ValueError: If ``operator_instance`` refers to the mutation operator
-                :class:`~pymoo.operators.mutation.pm.PolynomialMutation` and at least
-                one design variable has equal lower and upper bounds.
+                [`PolynomialMutation`](https://pymoo.org/operators/mutation.html),
+                and at least one design variable has equal lower and upper bounds.
         """
         if not isinstance(operator_instance, operator_class):
             msg = (
@@ -343,10 +340,10 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         r"""Return the reference directions.
 
         Get the reference directions using
-        :meth:`pymoo.factory.get_reference_directions` and based on the mandatory
-        argument ``ref_dirs_name``.
+        [`get_reference_directions`](https://pymoo.org/misc/reference_directions.html)
+        and based on the mandatory argument ``ref_dirs_name``.
 
-        See `Reference Directions <https://pymoo.org/misc/reference_directions.html>`_
+        See [Reference Directions](https://pymoo.org/misc/reference_directions.html)
 
         Args:
             ref_dirs_name: The reference directions name.
@@ -405,7 +402,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         """
         super()._pre_run(problem)
         self._check_mo_handling(problem)
-        self._stop_crit_n_hv = self._settings.stop_crit_n_hv
+        self._n_hv_generations = self._settings.stop_crit_n_hv
 
     def _run(self, problem: OptimizationProblem) -> tuple[str, Any]:
         """Run the algorithm.
@@ -419,15 +416,18 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         settings_ = self._settings.model_dump()
         # Instantiate the pymoo Problem.
         pymoo_problem_settings = {
-            self.N_PROCESSES: settings_.pop(self.N_PROCESSES, 1),
-            self.MAX_GEN: settings_.pop(self.MAX_GEN),
-            self.HV_TOL_REL: settings_.pop(self.HV_TOL_REL),
-            self.HV_TOL_ABS: settings_.pop(self.HV_TOL_ABS),
-            self.STOP_CRIT_N_HV: settings_.pop(self.STOP_CRIT_N_HV),
+            self._n_processes: settings_.pop(self._n_processes, 1),
+            self._max_gen: settings_.pop(self._max_gen),
+            self._hv_tol_rel: settings_.pop(self._hv_tol_rel),
+            self._hv_tol_abs: settings_.pop(self._hv_tol_abs),
+            self._stop_crit_n_hv: settings_.pop(self._stop_crit_n_hv),
         }
+        # GEMSEO already iterates on a working problem
+        # whose design space is normalized when requested,
+        # so PymooProblem must not normalize the design variables again.
         pymoo_problem = PymooProblem(
             problem,
-            self._settings.normalize_design_space,
+            False,
             self,
             **pymoo_problem_settings,
         )
@@ -447,10 +447,10 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
             self._ds_size = inf
 
         # Filter settings to get only the ones of the global optimizer
-        settings = self._filter_settings(settings_, BaseOptimizerSettings)
+        settings = self._filter_settings()
 
         evol_operators = {}
-        for operator_name, operator_class in self.EVOLUTIONARY_OPERATORS.items():
+        for operator_name, operator_class in self._evolutionary_operators.items():
             operator_instance = settings.pop(operator_name)
             if operator_instance is not None:
                 self._check_operator_suitable(
@@ -462,14 +462,14 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
 
                 evol_operators[operator_name] = operator_instance
             elif (
-                operator_name != self.SELECTION_OPERATOR
+                operator_name != self._selection_operator
                 and "integer" in type_var_unique
             ):
                 msg = (
                     "Pymoo's default %s operator may not be suitable "
                     "for integer variables."
                 )
-                LOGGER.warning(msg, operator_name)
+                logger.warning(msg, operator_name)
 
         # Common GeneticAlgorithm parameters.
         common_settings = {
@@ -478,10 +478,10 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         }
 
         algo_name = (
-            self.__PYMOO_PREFIX
-            + self.ALGORITHM_INFOS[self._algo_name].internal_algorithm_name
+            f"{self.__pymoo_prefix}"
+            f"{self.ALGORITHM_INFOS[self._algo_name].internal_algorithm_name}"
         )
-        if algo_name == self.PYMOO_RNSGA3:
+        if algo_name == self._pymoo_rnsga3:
             algorithm = RNSGA3(
                 ref_points=settings.pop("ref_points"),
                 pop_per_ref_point=settings.pop("pop_per_ref_point"),
@@ -489,7 +489,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
                 **evol_operators,
                 **common_settings,
             )
-        elif algo_name == self.PYMOO_UNSGA3:
+        elif algo_name == self._pymoo_unsga3:
             ref_dirs_name = settings.pop("ref_dirs_name")
             directions = self._get_ref_dirs(ref_dirs_name, **settings)
             algorithm = UNSGA3(
@@ -497,7 +497,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
                 **evol_operators,
                 **common_settings,
             )
-        elif algo_name == self.PYMOO_NSGA3:
+        elif algo_name == self._pymoo_nsga3:
             ref_dirs_name = settings.pop("ref_dirs_name")
             directions = self._get_ref_dirs(ref_dirs_name, **settings)
             algorithm = NSGA3(
@@ -505,13 +505,13 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
                 **evol_operators,
                 **common_settings,
             )
-        elif algo_name == self.PYMOO_NSGA2:
+        elif algo_name == self._pymoo_nsga2:
             algorithm = NSGA2(
                 pop_size=settings.pop("pop_size"),
                 **evol_operators,
                 **common_settings,
             )
-        elif algo_name == self.PYMOO_GA:
+        elif algo_name == self._pymoo_ga:
             algorithm = GA(
                 pop_size=settings.pop("pop_size"),
                 **evol_operators,
@@ -545,9 +545,9 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         """Return the optimization result adapted to the dimension of the problem.
 
         Return an
-        :class:`~gemseo.algos.opt_result.OptimizationResult` instance adapted for
-        multi-objective results (see
-        :class:`~gemseo_pymoo.algos.opt_result_mo.MultiObjectiveOptimizationResult`).
+        [OptimizationResult][gemseo.optimization.result.OptimizationResult]
+        instance adapted for multi-objective results (see
+        [MultiObjectiveOptimizationResult][gemseo.optimization.multiobjective_result.MultiObjectiveOptimizationResult]).
 
         Args:
             problem: The problem to be solved.
@@ -590,8 +590,8 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         Takes into account some termination criteria specific for multi-objective
         and/or mixed variables problems:
 
-            - :class:`~gemseo_pymoo.algos.stop_criteria.DesignSpaceExploredException`
-            - :class:`~gemseo_pymoo.algos.stop_criteria.MaxGenerationsReached`.
+        - [DesignSpaceExploredException][gemseo_pymoo.algos.stop_criteria.DesignSpaceExploredException]
+        - [MaxGenerationsReached][gemseo_pymoo.algos.stop_criteria.MaxGenerationsReached].
 
         Args:
             problem: The problem to be solved.
@@ -599,7 +599,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
 
         Returns:
             An optimization result object.
-        """
+        """  # noqa: E501  # cross-references cannot be wrapped
         if isinstance(termination_criterion, DesignSpaceExploredException):
             message = (
                 f"All {self._ds_size} points of the design space have been explored. "
@@ -615,7 +615,7 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
 
         if isinstance(termination_criterion, HyperVolumeToleranceReached):
             message = (
-                f"{self._stop_crit_n_hv} successive iterates of the hypervolume "
+                f"{self._n_hv_generations} successive iterates of the hypervolume "
                 "indicator are closer than hv_tol_rel or hv_tol_abs. "
                 "GEMSEO stopped the driver."
             )
@@ -628,4 +628,4 @@ class PymooOpt(BaseOptimizationLibrary[BasePymooSettings]):
         if problem.objective.dim == 1:
             super()._log_result(problem, max_design_space_dimension_to_log)
         else:
-            LOGGER.info("%s", problem.solution)
+            logger.info("%s", problem.solution)

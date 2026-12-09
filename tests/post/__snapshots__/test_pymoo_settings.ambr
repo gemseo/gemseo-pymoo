@@ -1,0 +1,55 @@
+# serializer version: 1
+# name: test_array_validation_rejects_too_few_items[compromise]
+  '''
+  1 validation error for Compromise_Settings
+  weights
+    Value error, The given value must be an array with at least 2 items on its last dimension. [type=value_error, input_value=array([[1.],
+         [2.],
+         [3.]]), input_type=ndarray]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---
+# name: test_array_validation_rejects_too_few_items[petal]
+  '''
+  1 validation error for Petal_Settings
+  weights
+    Value error, The given value must be an array with at least 2 items on its last dimension. [type=value_error, input_value=array([[1.],
+         [2.],
+         [3.]]), input_type=ndarray]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---
+# name: test_array_validation_rejects_too_few_items[radar]
+  '''
+  1 validation error for Radar_Settings
+  weights
+    Value error, The given value must be an array with at least 2 items on its last dimension. [type=value_error, input_value=array([[1.],
+         [2.],
+         [3.]]), input_type=ndarray]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---
+# name: test_array_validation_rejects_too_few_items[scatter-pareto]
+  '''
+  1 validation error for ScatterPareto_Settings
+  points
+    Value error, The given value must be an array with at least 2 items on its last dimension. [type=value_error, input_value=array([[1.],
+         [2.],
+         [3.]]), input_type=ndarray]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---
+# name: test_invalid_settings[compromise-unknown-decomposition]
+  'The scalarization function must be an instance of pymoo.core.Decomposition.'
+# ---
+# name: test_invalid_settings[petal-unknown-decomposition]
+  'The scalarization function must be an instance of pymoo.core.Decomposition.'
+# ---
+# name: test_invalid_settings[scatter-pareto-labels-size-mismatch]
+  '''
+  1 validation error for ScatterPareto_Settings
+  points_labels
+    Value error, You must provide either a single label for all points or one label for each one! [type=value_error, input_value=['a', 'b'], input_type=list]
+      For further information visit https://errors.pydantic.dev/X.Y/v/value_error
+  '''
+# ---

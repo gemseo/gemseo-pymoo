@@ -24,33 +24,36 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from gemseo.algos.pareto.pareto_front import ParetoFront
+from gemseo.optimization.pareto.pareto_front import ParetoFront
 from numpy import atleast_2d
+from numpy import full
 
-from gemseo_pymoo.post.compromise_settings import CompromisePostSettings
+from gemseo_pymoo.post.compromise_settings import Compromise_Settings
 from gemseo_pymoo.post.core.decomposition_application import _apply_decomposition
 from gemseo_pymoo.post.scatter_pareto import ScatterPareto
-from gemseo_pymoo.post.scatter_pareto_settings import ScatterParetoPostSettings
+from gemseo_pymoo.post.scatter_pareto_settings import ScatterPareto_Settings
 
 
 class Compromise(ScatterPareto):
     """Scatter plot with pareto front and compromise points.
 
     See
-    `Compromise Programming <https://pymoo.org/mcdm/index.html#Compromise-Programming>`_.
+    [Compromise Programming](https://pymoo.org/mcdm/index.html#Compromise-Programming).
     """
 
     fig_title = "Compromise Points"
 
     fig_name_prefix = "compromise"
 
-    Settings: ClassVar[type[CompromisePostSettings]] = CompromisePostSettings
+    settings_class: ClassVar[type[Compromise_Settings]] = Compromise_Settings
 
-    def _plot(self, settings: CompromisePostSettings) -> None:
+    def _plot(self, settings: Compromise_Settings) -> None:
         """Scatter plot of the pareto front along with the compromise points.
 
-        The compromise points are calculated using a
-        `scalarization function <https://pymoo.org/misc/decomposition.html>`_).
+        The compromise points are calculated using a [scalarization function](https://pymoo.org/misc/decomposition.html).
+
+        Args:
+            settings: The settings of the post-processing.
 
         Raises:
             TypeError: If the scalarization function is not an instance of
@@ -61,13 +64,14 @@ class Compromise(ScatterPareto):
         # Objectives.
         n_obj = self.optimization_problem.objective.dim
 
-        # Default weights.
-        if settings.weights is None:
-            settings.weights = [1.0 / n_obj] * n_obj
-
-        settings.weights = atleast_2d(settings.weights).astype(float)
+        # Default weights (local variable: the settings must not be mutated).
+        weights = (
+            full((1, n_obj), 1.0 / n_obj)
+            if settings.weights is None
+            else atleast_2d(settings.weights).astype(float)
+        )
         # Check weight's dimension.
-        if settings.weights.shape[1] != n_obj:
+        if weights.shape[1] != n_obj:
             msg = "You must provide exactly one weight for each objective function!"
             raise ValueError(msg)
 
@@ -79,7 +83,7 @@ class Compromise(ScatterPareto):
 
         # apply decomposition
         points, points_labels = _apply_decomposition(
-            points, points_labels, pareto, settings
+            points, points_labels, pareto, settings, weights
         )
 
         # Extra figure settings.
@@ -91,7 +95,7 @@ class Compromise(ScatterPareto):
         self.fig_name_prefix += f"_{settings.decomposition.__class__.__name__}"
 
         super()._plot(
-            ScatterParetoPostSettings(
+            ScatterPareto_Settings(
                 points=points,
                 points_labels=points_labels,
                 plot_extra=settings.plot_extra,

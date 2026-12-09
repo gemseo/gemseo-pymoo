@@ -47,9 +47,10 @@ class Arrow3D(FancyArrowPatch):
 
         Args:
             xyzs: 2D array containing the starting and ending positions of the arrow.
-            *args: The arguments for the :class:`~matplotlib.patches.FancyArrowPatch`.
+            *args: The arguments for the
+                [FancyArrowPatch][matplotlib.patches.FancyArrowPatch].
             **kwargs: The keyword arguments
-                for the :class:`~matplotlib.patches.FancyArrowPatch`.
+                for the [FancyArrowPatch][matplotlib.patches.FancyArrowPatch].
         """
         FancyArrowPatch.__init__(self, (0, 0), (0, 0), *args, **kwargs)
         self._vertices_3d = xyzs
@@ -83,9 +84,9 @@ class Annotation3D(Annotation):
             text: The annotation text.
             xyzs: 2D array containing the starting and ending positions of the vector to
                 be annotated.
-            *args: The arguments for the :class:`~matplotlib.text.Annotation`.
+            *args: The arguments for the [Annotation][matplotlib.text.Annotation].
             **kwargs: The keyword arguments
-                for the :class:`~matplotlib.text.Annotation`.
+                for the [Annotation][matplotlib.text.Annotation].
         """
         Annotation.__init__(self, text, (0, 0), *args, **kwargs)
         self._vertices_3d = xyzs

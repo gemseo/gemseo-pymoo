@@ -39,7 +39,7 @@ class BasePlotPostSettings(BasePymooPostSettings):
         default=False,
         description="Whether to plot arrows connecting the utopia point to the "
         "compromise points. The arrows are annotated with the "
-        "``2-norm`` (`Euclidian distance "
-        "<https://en.wikipedia.org/wiki/Euclidean_distance>`_) "
+        "``2-norm`` ([Euclidean distance]"
+        "(https://en.wikipedia.org/wiki/Euclidean_distance)) "
         "of the vector represented by the arrow.",
     )

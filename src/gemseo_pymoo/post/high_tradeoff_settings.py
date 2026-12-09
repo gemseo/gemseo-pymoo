@@ -31,9 +31,7 @@ from pydantic import NonNegativeFloat
 from gemseo_pymoo.post.base_pymoo_plot_post_settings import BasePlotPostSettings
 
 
-class HighTradeOffPostSettings(BasePlotPostSettings):
+class HighTradeOff_Settings(BasePlotPostSettings):  # noqa: N801
     """The settings for  the High Tradeoff gemseo-pymoo post-processing class."""
-
-    _TARGET_CLASS_NAME = "HighTradeOff"
 
     epsilon: NonNegativeFloat = Field(default=0.0, description="")

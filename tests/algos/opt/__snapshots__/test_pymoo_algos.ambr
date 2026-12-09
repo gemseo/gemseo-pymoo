@@ -1,0 +1,13 @@
+# serializer version: 1
+# name: test_execution_exceptions[ga-multi-objective]
+  'The algorithm PYMOO_GA is not adapted to the problem because it does not handle multiple objectives.'
+# ---
+# name: test_execution_exceptions[nsga3-partitions-size-mismatch]
+  'For a single-objective problem, the partitions array must be of size 1!'
+# ---
+# name: test_execution_exceptions[polynomial-mutation-equal-bounds]
+  '''
+  PolynomialMutation cannot handle equal lower and upper bounds.
+  Consider setting those design variables as constants of your problem.
+  '''
+# ---
