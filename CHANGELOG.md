@@ -71,6 +71,25 @@ All notable changes of this project will be documented here.
 - The ``gemseo_pymoo.algos.opt.pymoo.EvolutionaryOperatorTypes`` public type is removed (now protected).
 - The ``gemseo_pymoo.post.base_weighted_pymoo_post_algorithms_settings.copy_field_opt`` public function is removed (now protected).
 - Support for Python 3.10.
+- The package ``gemseo_pymoo.problems`` is removed; use the problems of GEMSEO instead:
+    - ``ChankongHaimes`` from ``gemseo.problem.multiobjective_optimization.chankong_haimes``,
+    - ``Knapsack`` from ``gemseo.problem.optimization.knapsack``,
+    - ``MultiObjectiveKnapsack`` from ``gemseo.problem.multiobjective_optimization.multi_objective_knapsack``,
+    - ``Viennet`` from ``gemseo.problem.multiobjective_optimization.viennet``,
+      whose arguments ``lower_bound`` and ``upper_bound`` are renamed ``l_b`` and ``u_b``,
+      whose ``initial_guess`` can no longer be ``None`` and defaults to ``(0, 0)``,
+      and whose objective is named ``"Viennet"`` instead of ``"viennet"``,
+    - ``create_random_knapsack_problem`` is replaced by ``Knapsack.create_random`` and ``MultiObjectiveKnapsack.create_random``,
+      which use the seed of GEMSEO by default instead of 1;
+      pass ``seed=1`` to use the seed of the removed function,
+    - the objectives of ``ChankongHaimes``, ``Knapsack`` and ``MultiObjectiveKnapsack`` are named after their classes, instead of ``"changkong_haimes"`` and ``"knapsack"``,
+    - the methods ``compute_objective`` and ``compute_objective_jacobian`` of ``ChankongHaimes`` and ``Viennet``,
+      and ``compute_constraint_1``, ``compute_constraint_2``, ``compute_constraint_1_jacobian`` and ``compute_constraint_2_jacobian`` of ``ChankongHaimes``,
+      have no public equivalent in GEMSEO,
+    - the attributes ``values``, ``weights``, ``capacity_items`` and ``capacity_weight``
+      and the methods ``compute_knapsack_value``, ``compute_knapsack_weight`` and ``compute_knapsack_items`` of the knapsack problems
+      have no public equivalent in GEMSEO,
+    - the knapsack problems of GEMSEO reject a ``capacity_items`` lower than 1, a ``capacity_weight`` lower than or equal to 0 and empty ``values``.
 
 ### Fixed
 

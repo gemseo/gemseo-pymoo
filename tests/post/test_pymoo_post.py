@@ -22,12 +22,7 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import TYPE_CHECKING
-
 import pytest
-from gemseo.post.factory import PostFactory
-from gemseo.problem.optimization.power_2 import Power2
 from gemseo.util.testing.helper import assert_exception
 from numpy import array
 from pymoo.decomposition.aasf import AASF
@@ -38,92 +33,27 @@ from pymoo.decomposition.tchebicheff import Tchebicheff
 from pymoo.decomposition.weighted_sum import WeightedSum
 
 from gemseo_pymoo.post.scatter_pareto import ScatterPareto
-from gemseo_pymoo.problems.analytical.chankong_haimes import ChankongHaimes
-from gemseo_pymoo.problems.analytical.viennet import Viennet
-
-if TYPE_CHECKING:
-    from gemseo.optimization import OptimizationProblem
 
 
-@pytest.fixture
-def problem_1obj(execute_algo) -> OptimizationProblem:
-    """Create an optimization problem with 1 objective ready to be post-processed.
-
-    Args:
-        execute_algo: Fixture returning a function executing an algorithm.
-
-    Returns:
-        A `Power2` instance.
-    """
-    power2 = Power2()
-    power2.constraints = list(power2.constraints.get_inequality_constraints())
-    execute_algo(power2, "PYMOO_NSGA2", max_iter=700)
-    return power2
-
-
-@pytest.fixture
-def problem_2obj(execute_algo) -> OptimizationProblem:
-    """Create an optimization problem with 2 objectives ready to be post-processed.
-
-    Args:
-        execute_algo: Fixture returning a function executing an algorithm.
-
-    Returns:
-        A `ChankongHaimes` instance.
-    """
-    problem = ChankongHaimes()
-    execute_algo(problem, "PYMOO_NSGA2", max_iter=700)
-    return problem
-
-
-@pytest.fixture
-def problem_3obj(execute_algo) -> OptimizationProblem:
-    """Create an optimization problem with 3 objectives ready to be post-processed.
-
-    Args:
-        execute_algo: Fixture returning a function executing an algorithm.
-
-    Returns:
-        A `Viennet` instance.
-    """
-    problem = Viennet()
-    execute_algo(problem, "PYMOO_NSGA2", max_iter=1000, pop_size=50)
-    return problem
-
-
-@pytest.fixture
-def post_factory() -> PostFactory:
-    """Create a `PostFactory` instance.
-
-    Returns:
-        A post-processing factory instance.
-    """
-    return PostFactory()
-
-
-def test_saving(tmp_wd, post_factory, problem_2obj):
+def test_saving(tmp_path, post_factory, problem_2obj):
     """Test the figure saving.
 
     Args:
-        tmp_wd: Fixture to move into a temporary working directory.
+        tmp_path: Fixture returning a temporary directory path.
         post_factory: Fixture returning a post-processing factory.
         problem_2obj: Fixture returning the optimization problem to be post-processed.
     """
-    settings_class = post_factory.get_class("Compromise").settings_class
-    settings = settings_class(
+    settings = post_factory.get_class("Compromise").settings_class(
         decomposition=ASF(),
         weights=array([0.3, 0.7]),
         plot_arrow=True,
         save=True,
-        file_path="compromise1",
+        file_path=tmp_path / "compromise1",
     )
-    post = post_factory.execute(
-        problem_2obj,
-        settings,
-    )
+    post = post_factory.execute(problem_2obj, settings)
     assert len(post.output_file_paths) == 1
-    for file in post.output_file_paths:
-        assert Path(file).exists()
+    assert post.output_file_paths[0].exists()
+    assert post.output_file_paths[0].parent == tmp_path
 
 
 @pytest.mark.parametrize(
@@ -133,7 +63,7 @@ def test_saving(tmp_wd, post_factory, problem_2obj):
         ("Petal", Tchebicheff(), {}),
         ("Radar", PBI(), {}),
         ("Radar", ASF(), {}),
-        ("ScatterPareto", "", {"plot_arrow": True}),
+        ("ScatterPareto", None, {"plot_arrow": True}),
         ("Compromise", AASF(beta=5), {"plot_arrow": True}),
         (
             "Compromise",
@@ -145,7 +75,7 @@ def test_saving(tmp_wd, post_factory, problem_2obj):
             PerpendicularDistance(),
             {"plot_arrow": False, "weights": None},
         ),
-        ("HighTradeOff", "", {"plot_extra": False}),
+        ("HighTradeOff", None, {"plot_extra": False}),
         ("Petal", WeightedSum(), {"weights": None}),
         ("Radar", PBI(), {"weights": None}),
     ],
@@ -178,10 +108,10 @@ def test_post(
         opts: The post-processing settings.
         snapshot_matplotlib: Snapshot fixture for matplotlib figures.
     """
-    settings_dict = dict(file_extension="png", save=False, **opts)
-    if diagram_name not in ["HighTradeOff", "ScatterPareto"]:
-        settings_dict["decomposition"] = decomposition
+    settings_dict = {"file_extension": "png", "save": False, **opts}
+    if diagram_name not in {"HighTradeOff", "ScatterPareto"}:
         # An explicit `weights=None` in `opts` checks the default (equal) weights.
+        settings_dict["decomposition"] = decomposition
         settings_dict.setdefault(
             "weights", array([[0.3, 0.5, 0.7], [0.5, 0.3, 0.7], [0.5, 0.7, 0.3]])
         )
